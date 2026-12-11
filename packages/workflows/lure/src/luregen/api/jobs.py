@@ -13,7 +13,11 @@ Events: stderr `@@progress {…}` → `progress`, `@@result {…}` → `result`,
 
 Restart policy: jobs found `running` or `queued` at startup are marked `interrupted`
 (nothing is re-run behind the user's back; resubmit instead). A `running` job's process
-group is sent SIGTERM if its recorded command line still matches.
+group is sent SIGTERM if its recorded command line still matches (Linux: read from /proc;
+elsewhere such a leftover process is left alone).
+
+On Windows (#148) the job gets its own process group and cancel ends the whole process tree
+with `taskkill /T /F`; there is no graceful SIGTERM step.
 """
 
 import asyncio
@@ -34,6 +38,7 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from fabcore.progress import PROGRESS_PREFIX, RESULT_PREFIX
+from fabcore.report.build_dir import follow_latest
 
 JOBS_DIR = Path("builds") / ".jobs"
 ID_PATTERN = r"^\d{8}-\d{6}-[0-9a-f]{6}$"
@@ -211,14 +216,14 @@ def _inside(root: Path, rel: str, what: str, *, kind: str | None = None) -> str:
     """Resolve `rel` against `root`; it must stay inside. Returns the root-relative path."""
     if not rel or "\0" in rel:
         raise JobArgsError(f"{what}: empty or invalid path")
-    path = (root / rel).resolve()
+    path = follow_latest((root / rel).resolve())
     if not path.is_relative_to(root):
         raise JobArgsError(f"{what}: {rel!r} is outside the data root")
     if kind == "file" and not path.is_file():
         raise JobArgsError(f"{what}: {rel!r} is not a file")
     if kind == "dir" and not path.is_dir():
         raise JobArgsError(f"{what}: {rel!r} is not a folder")
-    return str(path.relative_to(root))
+    return path.relative_to(root).as_posix()  # also valid on Windows (#148)
 
 
 def cli_args(root: Path, req: Any) -> list[str]:
@@ -280,6 +285,12 @@ def default_argv(root: Path, req: Any) -> list[str]:
 
 ArgvBuilder = Callable[[Path, Any], list[str]]
 
+_NEW_GROUP: dict[str, Any] = (
+    {"creationflags": 0x00000200}  # subprocess.CREATE_NEW_PROCESS_GROUP
+    if os.name == "nt"
+    else {"start_new_session": True}
+)
+
 
 # ---- jobs -------------------------------------------------------------------------------
 
@@ -290,6 +301,22 @@ def _now() -> datetime:
 
 def _new_id() -> str:
     return f"{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(3)}"
+
+
+def _kill_group(pid: int, force: bool) -> None:
+    """End the job's process group: SIGTERM (or SIGKILL with `force`) on POSIX. Windows has
+    neither signals nor killpg, so there the whole tree is ended with `taskkill /T /F`
+    (the slicer is a grandchild). Raises ProcessLookupError when it is already gone."""
+    if os.name != "nt":
+        os.killpg(pid, signal.SIGKILL if force else signal.SIGTERM)
+        return
+    import subprocess
+
+    proc = subprocess.run(
+        ["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, check=False
+    )
+    if proc.returncode == 128:  # no such process
+        raise ProcessLookupError(pid)
 
 
 def _describe_rc(rc: int) -> str:
@@ -329,14 +356,14 @@ class Job:
 
     def save(self) -> None:
         tmp = self.path(".json.tmp")
-        tmp.write_text(self.state.model_dump_json(indent=2) + "\n")
+        tmp.write_text(self.state.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
         tmp.replace(self.path(".json"))
 
     def add(self, cls: type, data: Any) -> None:
         self.state.last_event_id += 1
         ev = cls(id=self.state.last_event_id, data=data)
         self.ring.append(ev)
-        with self.path(".events.jsonl").open("a") as f:
+        with self.path(".events.jsonl").open("a", encoding="utf-8") as f:
             f.write(ev.model_dump_json() + "\n")
         self._changed.set()
         self._changed = asyncio.Event()
@@ -358,7 +385,7 @@ class Job:
             return [e for e in self.ring if e.id > after]
         events = []
         try:
-            with self.path(".events.jsonl").open() as f:
+            with self.path(".events.jsonl").open(encoding="utf-8") as f:
                 for line in f:
                     try:
                         ev = parse_event(line)
@@ -417,7 +444,7 @@ class JobManager:
         self.jobs = {}
         for file in sorted(self.folder.glob("*.json")):
             try:
-                state = JobState.model_validate_json(file.read_text())
+                state = JobState.model_validate_json(file.read_text(encoding="utf-8"))
             except (ValidationError, OSError):
                 continue
             job = Job(state, self.folder, self.ring_size)
@@ -446,7 +473,7 @@ class JobManager:
             return
         if cmdline.rstrip(b"\0").split(b"\0") == [c.encode() for c in command]:
             with contextlib.suppress(OSError):
-                os.killpg(pid, signal.SIGTERM)
+                _kill_group(pid, force=False)
 
     async def stop(self) -> None:
         """Interrupt running jobs (SIGTERM, then SIGKILL) and mark queued ones interrupted."""
@@ -506,9 +533,9 @@ class JobManager:
         proc = job.proc
         if proc is None:
             return
-        for sig in (signal.SIGTERM, signal.SIGKILL):
+        for force in (False, True):
             with contextlib.suppress(ProcessLookupError):
-                os.killpg(proc.pid, sig)
+                _kill_group(proc.pid, force)
             try:
                 await asyncio.wait_for(asyncio.shield(job.done.wait()), self.kill_timeout)
                 return
@@ -538,7 +565,8 @@ class JobManager:
                 stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
-                start_new_session=True,
+                # Its own process group, so cancelling also ends the slicer it starts.
+                **_NEW_GROUP,
                 env={**os.environ, "PYTHONUNBUFFERED": "1"},
             )
         except OSError as exc:
@@ -558,7 +586,7 @@ class JobManager:
         except asyncio.CancelledError:
             # Server shutdown: stop() terminates the process and marks the job.
             with contextlib.suppress(ProcessLookupError):
-                os.killpg(proc.pid, signal.SIGKILL)
+                _kill_group(proc.pid, force=True)
             raise
         finally:
             log.close()

@@ -12,6 +12,8 @@ pytest.importorskip("fastapi", reason="needs the `web` dependency group")
 from fastapi.testclient import TestClient  # noqa: E402
 from pydantic import ValidationError  # noqa: E402
 
+from fabcore.report.build_dir import link_latest  # noqa: E402
+from links import link_file  # noqa: E402
 from luregen.api.app import create_app  # noqa: E402
 from luregen.api.jobs import (  # noqa: E402
     JOBS_DIR,
@@ -53,7 +55,7 @@ def root(tmp_path: Path) -> Path:
     root = tmp_path / "root"
     (root / "spec").mkdir(parents=True)
     for name in SCRIPTS:
-        (root / "spec" / f"{name}.toml").write_text("")
+        (root / "spec" / f"{name}.toml").write_text("", encoding="utf-8", newline="\n")
     return root
 
 
@@ -127,9 +129,9 @@ def test_success_events_and_result(root: Path):
     assert "pid" not in job
 
     folder = root / JOBS_DIR
-    state = json.loads((folder / f"{job_id}.json").read_text())
+    state = json.loads((folder / f"{job_id}.json").read_text(encoding="utf-8"))
     assert state["status"] == "succeeded" and state["result"] == {"build_dir": "builds/x"}
-    log = (folder / f"{job_id}.log").read_text()
+    log = (folder / f"{job_id}.log").read_text(encoding="utf-8")
     assert "hello\n" in log and '@@result {"build_dir": "builds/x"}' in log
 
 
@@ -181,7 +183,7 @@ def test_segfault_is_isolated(root: Path):
 
 
 def _state(root: Path, job_id: str) -> dict:
-    return json.loads((root / JOBS_DIR / f"{job_id}.json").read_text())
+    return json.loads((root / JOBS_DIR / f"{job_id}.json").read_text(encoding="utf-8"))
 
 
 def _gone(pid: int) -> bool:
@@ -244,8 +246,8 @@ def test_restart_recovery(root: Path):
     for job_id, status in [(running, "running"), (queued, "queued")]:
         state = _state(root, job_id)
         state["status"] = status
-        (folder / f"{job_id}.json").write_text(json.dumps(state))
-    (folder / "garbage.json").write_text("{not json")
+        (folder / f"{job_id}.json").write_text(json.dumps(state), encoding="utf-8", newline="\n")
+    (folder / "garbage.json").write_text("{not json", encoding="utf-8", newline="\n")
 
     with TestClient(make_app(root)) as client:
         jobs = client.get("/api/jobs").json()
@@ -266,9 +268,9 @@ def test_restart_recovery(root: Path):
 
 def test_api_errors(root: Path, tmp_path: Path):
     outside = tmp_path / "outside.toml"
-    outside.write_text("")
-    (root / "spec" / "link.toml").symlink_to(outside)
-    (root / "spec" / "notes.txt").write_text("")
+    outside.write_text("", encoding="utf-8", newline="\n")
+    link_file(root / "spec" / "link.toml", outside)
+    (root / "spec" / "notes.txt").write_text("", encoding="utf-8", newline="\n")
     (root / "builds" / "glide" / "v" / "b1").mkdir(parents=True)
 
     def post(body):
@@ -311,9 +313,9 @@ def test_api_errors(root: Path, tmp_path: Path):
 
 def test_cli_args(root: Path):
     (root / "builds" / "glide" / "v" / "b1").mkdir(parents=True)
-    (root / "builds" / "glide" / "v" / "latest").symlink_to("b1")
+    link_latest(root / "builds" / "glide" / "v", "b1")
     (root / "uploads").mkdir()
-    (root / "uploads" / "side.jpg").write_text("")
+    (root / "uploads" / "side.jpg").write_text("", encoding="utf-8", newline="\n")
 
     req = BuildJob(op="build", args={"variant": "./spec/ok.toml"}, overrides=["size.length_mm=150"])
     assert cli_args(root, req) == ["build", "spec/ok.toml", "--set", "size.length_mm=150"]
