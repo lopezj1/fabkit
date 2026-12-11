@@ -1,11 +1,11 @@
 from pathlib import Path
 
-from router_jobs import GOLDEN, REPO, ROUTER
 from typer.testing import CliRunner
 
+from fabcore.fab.router.analyze import analyze, diff, propose
+from fabcore.fab.router.post_config import load_post
 from luregen.cli import make_app
-from luregen.fab.router.analyze import analyze, diff, propose
-from luregen.fab.router.post_config import load_post
+from router_jobs import GOLDEN, REPO, ROUTER
 
 CARBIDE = REPO / "tests" / "fixtures" / "carbide_style.nc"
 FUSION = ROUTER / "reference" / "fusion_sample_excerpt.nc"

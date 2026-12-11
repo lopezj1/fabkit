@@ -5,13 +5,13 @@ import re
 from pathlib import Path
 
 import pytest
-from router_jobs import shapeoko
 from typer.testing import CliRunner
 
+from fabcore.fab.router.verify import verify
 from luregen.cli import make_app
 from luregen.config import load_config
-from luregen.fab.router.verify import verify
 from luregen.report.build_dir import create_build_dir
+from router_jobs import shapeoko
 
 REPO = Path(__file__).resolve().parents[2]
 SAMPLE = REPO / "spec/designs/glide/variants/striper_175_petg.toml"

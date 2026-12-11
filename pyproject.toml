@@ -1,35 +1,21 @@
+# uv workspace root (#139). Not a package itself: it pins the members and the shared tool
+# config. `uv sync` installs fabcore + the lure workflow (+ dev); `uv sync --no-group lure`
+# (or `uv sync --package fabcore`) installs fabcore's light dependencies only.
 [project]
-name = "luregen"
+name = "lure-generator-workspace"
 version = "0.1.0"
-description = "Config-driven pipeline: profile image + TOML spec → balanced fishing-lure CAD → 3D-print or CNC G-code"
+description = "Workspace root: fabcore (shared fabrication core) and the workflows built on it"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
-# All runtime dependencies for F1–F7 are pinned here up front so parallel
-# feature branches never need to touch uv.lock (see CLAUDE.md, "Parallel work").
-dependencies = [
-    "build123d==0.13.0",
-    "cadquery-ocp-novtk==8.0.1.1.0",
-    "numpy>=2.3,<3",
-    "scipy>=1.15,<2",
-    "opencv-python-headless>=4.11,<6",
-    "scikit-image==0.26.0",
-    "pyefd==1.8.0",
-    "trimesh==5.2.1",
-    "manifold3d==3.5.5",
-    "shapely>=2.2,<3",
-    "matplotlib>=3.9,<4",
-    "pydantic>=2.9,<3",
-    "typer>=0.15,<1",
-    "tomli-w>=1.1,<2",
-]
-
-[project.scripts]
-lure = "luregen.cli:main"
+dependencies = ["fabcore"]
 
 [dependency-groups]
 dev = ["pytest>=8.3", "ruff>=0.8"]
+# The lure workflow (`lure` CLI, build123d/OCP, OpenCV, …). A default group, not an extra,
+# because uv has no default extras and `uv run lure` / `uv run pytest` should keep working.
+lure = ["luregen"]
 viewer = ["ocp-vscode==4.2.0"]
-# Web app (#54): `lure serve`. Pinned once in W0, like the runtime deps above.
+# Web app (#54): `lure serve`. Pinned once in W0, like the runtime deps.
 web = [
     "fastapi==0.163.2",
     "uvicorn[standard]==0.54.0",
@@ -39,17 +25,22 @@ web = [
     "ocp-tessellate==3.6.3",  # three-cad-viewer format (spike #58)
 ]
 
-[build-system]
-requires = ["uv_build>=0.10,<0.11"]
-build-backend = "uv_build"
-
 [tool.uv]
-default-groups = ["dev"]
+package = false
+default-groups = ["dev", "lure"]
+
+[tool.uv.workspace]
+members = ["packages/fabcore", "packages/workflows/lure"]
+
+[tool.uv.sources]
+fabcore = { workspace = true }
+luregen = { workspace = true }
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
 extend-exclude = [".claude/worktrees"]
+src = ["packages/fabcore/src", "packages/workflows/lure/src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]

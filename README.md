@@ -26,8 +26,11 @@ Default variant (`glide_2oz_tpu_fin`): PETG head and tail with a separate flexib
 ```
 spec/      data only: designs/<family>/ (family.toml, profiles/, variants/), printers/, routers/,
            hardware/, materials.toml
-src/       the `luregen` package: profile, geometry, families, physics, dfm, fab/{printer,router},
-           report, api (web backend), viewer, commands (CLI)
+packages/  uv workspace members:
+  fabcore/          shared fabrication core (config layering, units, G-code, router IR, post,
+                    verify/sim, viewer format, build stamps); light deps only
+  workflows/lure/   the `luregen` package and `lure` CLI: profile, geometry, families, physics,
+                    dfm, fab/{printer,router/cam}, report, api (web backend), commands
 web/       Vite + Svelte 5 + TypeScript front end
 docker/    single-image deploy (API + SPA + OrcaSlicer) and compose file
 docs/      deploy guide, viewer binary format

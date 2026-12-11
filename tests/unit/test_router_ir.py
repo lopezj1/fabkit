@@ -1,10 +1,10 @@
 import pytest
 from pydantic import ValidationError
-from router_jobs import JOBS, ROUTER, shapeoko
 
+from fabcore.fab.router.ir import Arc, Operation, Program, Setup
+from fabcore.fab.router.post_config import PostConfig, load_post
 from luregen.config.loader import load_layered
-from luregen.fab.router.ir import Arc, Operation, Program, Setup
-from luregen.fab.router.post_config import PostConfig, load_post
+from router_jobs import JOBS, ROUTER, shapeoko
 
 
 @pytest.mark.parametrize("name", sorted(JOBS))

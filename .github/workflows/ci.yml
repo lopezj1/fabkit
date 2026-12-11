@@ -22,6 +22,12 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -q
+      - name: fabcore installs and imports without the lure workflow (#139)
+        run: |
+          export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/fabcore-only"
+          uv sync --locked --no-dev --no-group lure
+          "$UV_PROJECT_ENVIRONMENT/bin/python" -c "import fabcore.fab.router.post, fabcore.fab.router.sim, fabcore.viewer.binfmt, fabcore.config"
+          ! "$UV_PROJECT_ENVIRONMENT/bin/python" -c "import luregen" 2>/dev/null
       - name: OpenAPI schema is up to date
         run: |
           uv run lure serve --dump-openapi web/openapi.json

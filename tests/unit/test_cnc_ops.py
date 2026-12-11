@@ -6,18 +6,18 @@ from dataclasses import replace
 import numpy as np
 import pytest
 import shapely
-from router_jobs import ROUTER, shapeoko
 from shapely.geometry import LineString, Point
 from shapely.geometry import box as shp_box
 
+from fabcore.fab.router.feeds import calculate, load_feeds
+from fabcore.fab.router.ir import Arc, Drill, Operation, Program, Setup
+from fabcore.fab.router.post import post_program
+from fabcore.fab.router.sim import Heightmap, ToolShape, simulate
+from fabcore.fab.router.verify import verify
 from luregen.fab.router.cam import ops2d
 from luregen.fab.router.cam.ops2d import CamError, Cut, Tabs, levels
-from luregen.fab.router.feeds import calculate, load_feeds
-from luregen.fab.router.ir import Arc, Drill, Operation, Program, Setup
-from luregen.fab.router.post import post_program
-from luregen.fab.router.sim import Heightmap, ToolShape, simulate
-from luregen.fab.router.verify import verify
 from luregen.geometry.cnc_halves import rounded_rect
+from router_jobs import ROUTER, shapeoko
 
 STOCK = ((0.0, 0.0, -12.0), (80.0, 50.0, 0.0))
 RES = 0.1

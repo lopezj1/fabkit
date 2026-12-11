@@ -1,7 +1,6 @@
 import pytest
-from router_jobs import ROUTER
 
-from luregen.fab.router.feeds import (
+from fabcore.fab.router.feeds import (
     IN,
     FeedsError,
     calculate,
@@ -13,6 +12,7 @@ from luregen.fab.router.feeds import (
     rpm_to_dial,
     special,
 )
+from router_jobs import ROUTER
 
 
 @pytest.fixture(scope="module")

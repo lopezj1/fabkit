@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from luregen.fab.gcode import (
+from fabcore.fab.gcode import (
     GcodeSyntaxError,
     Motion,
     Spindle,

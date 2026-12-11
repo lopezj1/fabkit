@@ -2,6 +2,13 @@ version = 1
 revision = 3
 requires-python = ">=3.12, <3.14"
 
+[manifest]
+members = [
+    "fabcore",
+    "lure-generator-workspace",
+    "luregen",
+]
+
 [[package]]
 name = "annotated-doc"
 version = "0.0.6"
@@ -339,6 +346,32 @@ wheels = [
 ]
 
 [[package]]
+name = "fabcore"
+version = "0.1.0"
+source = { editable = "packages/fabcore" }
+dependencies = [
+    { name = "numpy" },
+    { name = "pydantic" },
+    { name = "scipy" },
+    { name = "tomli-w" },
+]
+
+[package.optional-dependencies]
+plot = [
+    { name = "matplotlib" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "matplotlib", marker = "extra == 'plot'", specifier = ">=3.9,<4" },
+    { name = "numpy", specifier = ">=2.3,<3" },
+    { name = "pydantic", specifier = ">=2.9,<3" },
+    { name = "scipy", specifier = ">=1.15,<2" },
+    { name = "tomli-w", specifier = ">=1.1,<2" },
+]
+provides-extras = ["plot"]
+
+[[package]]
 name = "fastapi"
 version = "0.163.2"
 source = { registry = "https://pypi.org/simple" }
@@ -629,30 +662,20 @@ wheels = [
 ]
 
 [[package]]
-name = "luregen"
+name = "lure-generator-workspace"
 version = "0.1.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
-    { name = "build123d" },
-    { name = "cadquery-ocp-novtk" },
-    { name = "manifold3d" },
-    { name = "matplotlib" },
-    { name = "numpy" },
-    { name = "opencv-python-headless" },
-    { name = "pydantic" },
-    { name = "pyefd" },
-    { name = "scikit-image" },
-    { name = "scipy" },
-    { name = "shapely" },
-    { name = "tomli-w" },
-    { name = "trimesh" },
-    { name = "typer" },
+    { name = "fabcore" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
     { name = "ruff" },
+]
+lure = [
+    { name = "luregen" },
 ]
 viewer = [
     { name = "ocp-vscode" },
@@ -667,9 +690,51 @@ web = [
 ]
 
 [package.metadata]
+requires-dist = [{ name = "fabcore", editable = "packages/fabcore" }]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8.3" },
+    { name = "ruff", specifier = ">=0.8" },
+]
+lure = [{ name = "luregen", editable = "packages/workflows/lure" }]
+viewer = [{ name = "ocp-vscode", specifier = "==4.2.0" }]
+web = [
+    { name = "fastapi", specifier = "==0.163.2" },
+    { name = "httpx2", specifier = "==2.16.2" },
+    { name = "ocp-tessellate", specifier = "==3.6.3" },
+    { name = "python-multipart", specifier = "==0.0.34" },
+    { name = "tomlkit", specifier = "==0.15.2" },
+    { name = "uvicorn", extras = ["standard"], specifier = "==0.54.0" },
+]
+
+[[package]]
+name = "luregen"
+version = "0.1.0"
+source = { editable = "packages/workflows/lure" }
+dependencies = [
+    { name = "build123d" },
+    { name = "cadquery-ocp-novtk" },
+    { name = "fabcore", extra = ["plot"] },
+    { name = "manifold3d" },
+    { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "opencv-python-headless" },
+    { name = "pydantic" },
+    { name = "pyefd" },
+    { name = "scikit-image" },
+    { name = "scipy" },
+    { name = "shapely" },
+    { name = "tomli-w" },
+    { name = "trimesh" },
+    { name = "typer" },
+]
+
+[package.metadata]
 requires-dist = [
     { name = "build123d", specifier = "==0.13.0" },
     { name = "cadquery-ocp-novtk", specifier = "==8.0.1.1.0" },
+    { name = "fabcore", extras = ["plot"], editable = "packages/fabcore" },
     { name = "manifold3d", specifier = "==3.5.5" },
     { name = "matplotlib", specifier = ">=3.9,<4" },
     { name = "numpy", specifier = ">=2.3,<3" },
@@ -682,21 +747,6 @@ requires-dist = [
     { name = "tomli-w", specifier = ">=1.1,<2" },
     { name = "trimesh", specifier = "==5.2.1" },
     { name = "typer", specifier = ">=0.15,<1" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=8.3" },
-    { name = "ruff", specifier = ">=0.8" },
-]
-viewer = [{ name = "ocp-vscode", specifier = "==4.2.0" }]
-web = [
-    { name = "fastapi", specifier = "==0.163.2" },
-    { name = "httpx2", specifier = "==2.16.2" },
-    { name = "ocp-tessellate", specifier = "==3.6.3" },
-    { name = "python-multipart", specifier = "==0.0.34" },
-    { name = "tomlkit", specifier = "==0.15.2" },
-    { name = "uvicorn", extras = ["standard"], specifier = "==0.54.0" },
 ]
 
 [[package]]

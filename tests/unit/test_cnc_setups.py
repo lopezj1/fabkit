@@ -4,9 +4,9 @@ import re
 
 import numpy as np
 import pytest
-from router_jobs import ROUTER, shapeoko
 from shapely.geometry import LineString, Point, Polygon
 
+from fabcore.fab.router.feeds import calculate, load_feeds
 from luregen.fab.router.cam import setups as st
 from luregen.fab.router.cam.job import (
     CncJobError,
@@ -15,8 +15,8 @@ from luregen.fab.router.cam.job import (
     write_programs,
 )
 from luregen.fab.router.cam.ops2d import Cut
-from luregen.fab.router.feeds import calculate, load_feeds
 from luregen.geometry.cnc_halves import rounded_rect
+from router_jobs import ROUTER, shapeoko
 
 
 def ellipse(cx, cz, a, b, n=180) -> Polygon:

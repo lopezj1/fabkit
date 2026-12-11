@@ -5,11 +5,11 @@ import os
 
 import numpy as np
 import pytest
-from router_jobs import GOLDEN, JOBS, shapeoko
 
-from luregen.fab.gcode import PLANE_AXES, Motion, arc_sweep, interpret, parse
-from luregen.fab.router.ir import Arc, Comment, Feed, Operation, Program, Rapid, Setup
-from luregen.fab.router.post import PostError, post_program, sanitize_comment
+from fabcore.fab.gcode import PLANE_AXES, Motion, arc_sweep, interpret, parse
+from fabcore.fab.router.ir import Arc, Comment, Feed, Operation, Program, Rapid, Setup
+from fabcore.fab.router.post import PostError, post_program, sanitize_comment
+from router_jobs import GOLDEN, JOBS, shapeoko
 
 
 def _arcs(text: str) -> list[Motion]:
@@ -31,7 +31,10 @@ def test_golden(name: str):
     path = GOLDEN / f"{name}.nc"
     if os.environ.get("UPDATE_GOLDEN"):
         path.write_text(text)
-    assert text == path.read_text(), f"{path.name} changed; rerun with UPDATE_GOLDEN=1 if intended"
+    # bytes, not text: line endings and encoding are part of the golden (#139)
+    assert text.encode() == path.read_bytes(), (
+        f"{path.name} changed; rerun with UPDATE_GOLDEN=1 if intended"
+    )
 
 
 @pytest.mark.parametrize("name", sorted(JOBS))
