@@ -1,6 +1,6 @@
 # lure-generator becomes fabkit, and `lure` becomes `fab`
 
-**Feature:** #137 (epic #136) · **Date:** 2026-12-11
+**Feature:** #137 (epic #136) · **PR:** #150 · **Date:** 2026-12-11
 
 The repo stopped being only a lure generator when the knowledge base (#138), the shared
 `fabcore` package (#139) and the Windows dev host (#148) landed. This change renames it to
