@@ -149,7 +149,9 @@
 
   {#if !builds.length}
     <p>
-      <small>No builds with a model yet. Run <code>lure build &lt;variant&gt;</code> first.</small>
+      <small>
+        No builds with a model yet. Run <code>fab lure build &lt;variant&gt;</code> first.
+      </small>
     </p>
   {:else}
     <div class="body">

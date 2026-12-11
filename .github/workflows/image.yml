@@ -21,7 +21,7 @@ jobs:
           file: docker/Dockerfile
           target: test
           load: true
-          tags: luregen:test
+          tags: fabkit:test
           build-args: GIT_SHA=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -32,25 +32,25 @@ jobs:
           file: docker/Dockerfile
           target: runtime
           load: true
-          tags: luregen:ci
+          tags: fabkit:ci
           build-args: GIT_SHA=${{ github.sha }}
           cache-from: type=gha
       - name: Image size
-        run: docker image ls luregen
+        run: docker image ls fabkit
       - name: Integration tests inside the image
-        run: docker run --rm luregen:test pytest -m integration -q
+        run: docker run --rm fabkit:test pytest -m integration -q
       - name: Smoke test (/api/health and the SPA)
         run: |
           mkdir -p data/spec data/builds data/uploads
           cp -r spec/. data/spec/
-          docker run -d --name luregen -p 8000:8000 --user "$(id -u):$(id -g)" \
+          docker run -d --name fabkit -p 8000:8000 --user "$(id -u):$(id -g)" \
             -v "$PWD/data/spec:/data/spec" -v "$PWD/data/builds:/data/builds" \
-            -v "$PWD/data/uploads:/data/uploads" luregen:ci
+            -v "$PWD/data/uploads:/data/uploads" fabkit:ci
           for i in $(seq 30); do curl -fsS http://127.0.0.1:8000/api/health && break; sleep 2; done
           curl -fsS http://127.0.0.1:8000/api/health | grep -q '"status":"ok"'
           curl -fsS http://127.0.0.1:8000/ | grep -qi '<div id="app"'
-          docker exec luregen lure build spec/designs/glide/variants/striper_175_petg.toml
+          docker exec fabkit fab lure build spec/designs/glide/variants/striper_175_petg.toml
           ls -ln data/builds/glide/*/
       - name: Container logs
         if: always()
-        run: docker logs luregen || true
+        run: docker logs fabkit || true

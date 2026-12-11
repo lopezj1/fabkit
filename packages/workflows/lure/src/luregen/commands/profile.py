@@ -3,6 +3,9 @@ from typing import Literal
 
 import typer
 
+# Registered under the lure workflow group: `fab lure <cmd>` (#137).
+GROUP = "lure"
+
 
 def register(app: typer.Typer) -> None:
     @app.command("profile")

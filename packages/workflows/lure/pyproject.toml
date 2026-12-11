@@ -24,7 +24,9 @@ dependencies = [
 ]
 
 [project.scripts]
-lure = "luregen.cli:main"
+fab = "luregen.cli:main"
+# Deprecated shim (#137): forwards `lure …` to `fab …` with a note; remove next release.
+lure = "luregen.cli:lure_main"
 
 [tool.uv.sources]
 fabcore = { workspace = true }

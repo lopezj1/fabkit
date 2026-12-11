@@ -44,7 +44,7 @@ def create_app(root: Path) -> FastAPI:
         finally:
             await jobs.stop()
 
-    app = FastAPI(title="luregen", version=__version__, lifespan=lifespan)
+    app = FastAPI(title="fabkit", version=__version__, lifespan=lifespan)
     app.state.root = root
     app.state.jobs = jobs
     app.include_router(health_router(root), prefix="/api")

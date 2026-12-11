@@ -1,4 +1,4 @@
-"""`python -m luregen …`, used by the web job runner to spawn CLI subprocesses."""
+"""`python -m luregen …` = `fab …`; the web job runner spawns CLI subprocesses with it."""
 
 from luregen.cli import main
 

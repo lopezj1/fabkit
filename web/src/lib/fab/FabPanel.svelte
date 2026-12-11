@@ -1,6 +1,6 @@
 <!-- Fabrication bar on the Print and CNC pages (#121): the current build, a machine choice
      (GET /api/machines), "Generate print G-code" / "Generate CNC job" as a `fab_print` /
-     `fab_cnc` job (= `lure fab <build> --format print|cnc [--machine M]`), its progress and
+     `fab_cnc` job (= `fab make <build> --format print|cnc [--machine M]`), its progress and
      log, and the build's fab/print or fab/cnc downloads. A finished job reloads the preview
      (it follows `currentBuild`). -->
 <script lang="ts">
@@ -51,7 +51,7 @@
   );
   const command = $derived(
     current
-      ? `lure fab ${current.path} --format ${format}${machine ? ` --machine ${machine}` : ''}`
+      ? `fab make ${current.path} --format ${format}${machine ? ` --machine ${machine}` : ''}`
       : '',
   );
   const action = $derived(format === 'print' ? 'Generate print G-code' : 'Generate CNC job');

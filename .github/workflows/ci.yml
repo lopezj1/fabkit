@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       # Debug overlays from the profile tests (#14), uploaded below for visual review.
-      LUREGEN_TEST_ARTIFACTS: artifacts
+      FABKIT_TEST_ARTIFACTS: artifacts
     steps:
       - uses: actions/checkout@v4
       - name: System libraries for the OCP (build123d) wheel
@@ -30,7 +30,7 @@ jobs:
           ! "$UV_PROJECT_ENVIRONMENT/bin/python" -c "import luregen" 2>/dev/null
       - name: OpenAPI schema is up to date
         run: |
-          uv run lure serve --dump-openapi web/openapi.json
+          uv run fab serve --dump-openapi web/openapi.json
           git diff --exit-code web/openapi.json
       - uses: actions/upload-artifact@v4
         if: always()

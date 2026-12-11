@@ -25,6 +25,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from fabcore import env as fabenv
 from luregen.fab.printer.machine import PrinterMachine, SlicerApp
 
 RUNTIME_DOCKERFILE = "tools/orca-runtime/Dockerfile"
@@ -155,12 +156,12 @@ def _find_windows(machine: PrinterMachine, app: SlicerApp, fetch: bool) -> Path:
 
 
 def find_slicer(machine: PrinterMachine, app: SlicerApp, fetch: bool = True) -> Path:
-    """Return the slicer executable: `$LUREGEN_SLICER`, PATH, the cache, or a fresh download
+    """Return the slicer executable: `$FABKIT_SLICER`, PATH, the cache, or a fresh download
     (the AppImage on Linux, the portable zip on Windows)."""
-    if env := os.environ.get("LUREGEN_SLICER"):
+    if env := fabenv.get("SLICER"):
         path = Path(env).expanduser()
         if not path.exists():
-            raise SlicerError(f"LUREGEN_SLICER points to a missing file: {path}")
+            raise SlicerError(f"FABKIT_SLICER points to a missing file: {path}")
         return path
     if on_path := shutil.which(app.binary):
         return Path(on_path)
@@ -201,12 +202,12 @@ def choose_runtime(machine: PrinterMachine, app: SlicerApp, slicer: Path | None 
     on the host only when its glibc is at least the app's `min_glibc`. Windows is always
     `host`: the container runs the Linux AppImage and is refused there.
     """
-    mode = os.environ.get("LUREGEN_SLICER_RUNTIME", machine.runtime.mode)
+    mode = fabenv.get("SLICER_RUNTIME", machine.runtime.mode)
     if is_windows():
         if mode == "docker":
             raise SlicerError(
                 "the docker slicer runtime runs the Linux AppImage and is not supported on "
-                "Windows; set runtime.mode (or LUREGEN_SLICER_RUNTIME) to auto or host to run "
+                "Windows; set runtime.mode (or FABKIT_SLICER_RUNTIME) to auto or host to run "
                 f"the {app.label} Windows build"
             )
         return "host"
@@ -342,7 +343,7 @@ def slice_stl(
     filaments = [Path(p).resolve() for p in filaments] if filaments else None
     missing = [str(p) for p in [*profiles.values(), *(filaments or [])] if not p.is_file()]
     if missing:
-        raise SlicerError(f"flattened profiles missing ({missing}); run `lure sync-profiles`")
+        raise SlicerError(f"flattened profiles missing ({missing}); run `fab sync-profiles`")
 
     outdir = Path(outdir).resolve()
     work = outdir / f".slice-{stl.stem}"

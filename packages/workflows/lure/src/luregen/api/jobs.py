@@ -1,4 +1,4 @@
-"""Job runner: an asyncio queue that runs `python -m luregen --progress json <cmd> …`.
+"""Job runner: an asyncio queue that runs `python -m luregen --progress json <cmd> …` (= `fab …`).
 
 Each job is a subprocess in its own session (process group), so a crash (e.g. an OCCT
 segfault) only fails that job and cancel can signal the whole group (slicer included).
@@ -37,6 +37,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
+from fabcore import env as fabenv
 from fabcore.exitcodes import crash_reason
 from fabcore.progress import PROGRESS_PREFIX, RESULT_PREFIX
 from fabcore.report.build_dir import follow_latest
@@ -55,7 +56,7 @@ class _Args(BaseModel):
 
 
 class ProfileArgs(_Args):
-    """`lure profile IMAGE --out OUT …`; paths are relative to the data root."""
+    """`fab lure profile IMAGE --out OUT …`; paths are relative to the data root."""
 
     image: str
     out: str = Field(description="Station table CSV to write (inside the data root).")
@@ -78,13 +79,13 @@ class ProfileArgs(_Args):
 
 
 class BuildArgs(_Args):
-    """`lure build VARIANT [--set k=v …]`."""
+    """`fab lure build VARIANT [--set k=v …]`."""
 
     variant: str = Field(description="Variant TOML, relative to the data root.")
 
 
 class FabArgs(_Args):
-    """`lure fab BUILD --format print|cnc [--machine M]`."""
+    """`fab make BUILD --format print|cnc [--machine M]`."""
 
     build: str = Field(description="Build folder (or its `latest` link) under builds/.")
     machine: str | None = None
@@ -228,7 +229,7 @@ def _inside(root: Path, rel: str, what: str, *, kind: str | None = None) -> str:
 
 
 def cli_args(root: Path, req: Any) -> list[str]:
-    """Validate `req` against `root` and return the `lure` arguments (after `--progress`)."""
+    """Validate `req` against `root` and return the `fab` arguments (after `--progress`)."""
     root = root.resolve()
     a = req.args
     match req.op:
@@ -236,7 +237,7 @@ def cli_args(root: Path, req: Any) -> list[str]:
             variant = _inside(root, a.variant, "variant", kind="file")
             if not variant.endswith(".toml"):
                 raise JobArgsError(f"variant: {a.variant!r} is not a .toml file")
-            argv = ["build", variant]
+            argv = ["lure", "build", variant]
             for o in req.overrides:
                 if not _OVERRIDE.match(o):
                     raise JobArgsError(f"override {o!r}: expected key.path=value")
@@ -246,14 +247,14 @@ def cli_args(root: Path, req: Any) -> list[str]:
             build = _inside(root, a.build, "build", kind="dir")
             if not Path(build).is_relative_to("builds") or Path(build).is_relative_to(JOBS_DIR):
                 raise JobArgsError(f"build: {a.build!r} is not a build folder under builds/")
-            argv = ["fab", build, "--format", "print" if req.op == "fab_print" else "cnc"]
+            argv = ["make", build, "--format", "print" if req.op == "fab_print" else "cnc"]
             if a.machine is not None:
                 if not _NAME.match(a.machine):
                     raise JobArgsError(f"machine: {a.machine!r} is not a machine folder name")
                 argv += ["--machine", a.machine]
             return argv
         case "profile":
-            argv = ["profile", _inside(root, a.image, "image", kind="file")]
+            argv = ["lure", "profile", _inside(root, a.image, "image", kind="file")]
             out = _inside(root, a.out, "out")
             if not out.endswith(".csv"):
                 raise JobArgsError(f"out: {a.out!r} is not a .csv path")
@@ -427,7 +428,7 @@ class JobManager:
     ) -> None:
         self.root = root.resolve()
         self.folder = self.root / JOBS_DIR
-        self.concurrency = concurrency or int(os.environ.get("LUREGEN_JOB_CONCURRENCY", "1"))
+        self.concurrency = concurrency or int(fabenv.get("JOB_CONCURRENCY") or "1")
         self.argv_builder = argv_builder
         self.kill_timeout = kill_timeout
         self.ring_size = ring_size

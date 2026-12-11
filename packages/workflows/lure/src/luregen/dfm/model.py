@@ -1,6 +1,6 @@
 """What the DFM rules look at: the build's report geometry plus its section meshes.
 
-`lure build` and `lure check` build the same `DfmModel` (from the in-memory report blocks
+`fab lure build` and `fab lure check` build the same `DfmModel` (from the in-memory report blocks
 or from report.json, and from model/<part>.stl), so a build folder can be re-checked
 without rebuilding the CAD model.
 """

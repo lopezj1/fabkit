@@ -338,10 +338,10 @@ def test_cli_args(root: Path):
     (root / "uploads" / "side.jpg").write_text("", encoding="utf-8", newline="\n")
 
     req = BuildJob(op="build", args={"variant": "./spec/ok.toml"}, overrides=["size.length_mm=150"])
-    assert cli_args(root, req) == ["build", "spec/ok.toml", "--set", "size.length_mm=150"]
+    assert cli_args(root, req) == ["lure", "build", "spec/ok.toml", "--set", "size.length_mm=150"]
     req = FabCncJob(op="fab_cnc", args={"build": "builds/glide/v/latest", "machine": "shapeoko"})
     assert cli_args(root, req) == [
-        "fab",
+        "make",
         "builds/glide/v/b1",
         "--format",
         "cnc",
@@ -353,6 +353,7 @@ def test_cli_args(root: Path):
         args={"image": "uploads/side.jpg", "out": "uploads/side.csv", "length": 175, "rembg": True},
     )
     assert cli_args(root, req) == [
+        "lure",
         "profile",
         "uploads/side.jpg",
         "--out",
@@ -370,7 +371,7 @@ def test_cli_args(root: Path):
             "paper": "210x297",
         },
     )
-    assert cli_args(root, req)[4:] == ["--scale", "paper", "--paper", "210x297"]
+    assert cli_args(root, req)[5:] == ["--scale", "paper", "--paper", "210x297"]
     with pytest.raises(ValidationError):
         ProfileJob(op="profile", args={"image": "a.jpg", "out": "a.csv", "paper": "a4; rm"})
     with pytest.raises(JobArgsError, match="not a .csv"):
@@ -381,7 +382,7 @@ def test_real_build_then_fab_print(tmp_path: Path, monkeypatch):
     """One real `python -m luregen` build job on the sample variant, then `fab` (fake slicer)."""
     from print_jobs import install_fake_slicer
 
-    monkeypatch.setenv("LUREGEN_GIT_SHA", "abc1234")
+    monkeypatch.setenv("FABKIT_GIT_SHA", "abc1234")
     install_fake_slicer(tmp_path, monkeypatch)
     shutil.copytree(REPO / "spec", tmp_path / "spec")
     variant = "spec/designs/glide/variants/striper_175_petg.toml"
@@ -391,7 +392,15 @@ def test_real_build_then_fab_print(tmp_path: Path, monkeypatch):
         events = sse(client.get(f"/api/jobs/{job_id}/events").text)
         job = client.get(f"/api/jobs/{job_id}").json()
         assert job["status"] == "succeeded", job["error"]
-        assert job["command"][1:] == ["-m", "luregen", "--progress", "json", "build", variant]
+        assert job["command"][1:] == [
+            "-m",
+            "luregen",
+            "--progress",
+            "json",
+            "lure",
+            "build",
+            variant,
+        ]
         build_dir = job["result"]["build_dir"]
         assert build_dir.startswith("builds/glide/striper_175_petg/")
         assert (tmp_path / build_dir / "model" / "body.step").is_file()

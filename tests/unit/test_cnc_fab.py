@@ -1,4 +1,4 @@
-"""`lure fab --format cnc` end to end on a CNC build of the sample variant."""
+"""`fab make --format cnc` end to end on a CNC build of the sample variant."""
 
 import json
 import re
@@ -33,7 +33,7 @@ def invoke(*args: str, cwd: Path = REPO):
 def cnc_build(tmp_path_factory) -> Path:
     root = tmp_path_factory.mktemp("cncbuild")
     sets = [a for s in CNC for a in ("--set", s)]
-    res = invoke("build", str(SAMPLE), "--out-root", str(root), *sets)
+    res = invoke("lure", "build", str(SAMPLE), "--out-root", str(root), *sets)
     assert res.exit_code == 0, res.output
     return (root / "glide" / "striper_175_petg" / "latest").resolve()
 
@@ -50,7 +50,7 @@ def test_cnc_build_has_glue_face_ballast_pocket(cnc_build):
 
 @pytest.mark.slow
 def test_fab_cnc_writes_verified_files_per_tool(cnc_build):
-    res = invoke("fab", str(cnc_build), "--format", "cnc")
+    res = invoke("make", str(cnc_build), "--format", "cnc")
     assert res.exit_code == 0, res.output
     out = cnc_build / "fab" / "cnc"
     names = sorted(p.name for p in out.glob("*.nc"))
@@ -99,7 +99,7 @@ def test_fab_cnc_writes_verified_files_per_tool(cnc_build):
 def test_fab_cnc_rejects_a_print_build(tmp_path):
     cfg = load_config(SAMPLE)
     build = create_build_dir(cfg, tmp_path)
-    res = invoke("fab", str(build), "--format", "cnc")
+    res = invoke("make", str(build), "--format", "cnc")
     assert res.exit_code == 1
     assert "process.method = 'print'" in res.output
 
@@ -110,7 +110,7 @@ def test_cnc_sample_passes_dfm_and_check(cnc_build):
     assert report["status"] == "built"
     assert report["dfm"]["status"] == "pass", report["dfm"]["violations"]
     assert "cnc.no_undercuts" in report["dfm"]["checked"]
-    res = invoke("check", str(cnc_build))
+    res = invoke("lure", "check", str(cnc_build))
     assert res.exit_code == 0, res.output
     assert "DFM: pass" in res.output
 
@@ -118,7 +118,7 @@ def test_cnc_sample_passes_dfm_and_check(cnc_build):
 @pytest.mark.slow
 def test_dfm_error_fails_the_build(tmp_path):
     sets = [a for s in [*CNC, "dfm.cnc.max_pocket_depth_x_dia=0.1"] for a in ("--set", s)]
-    res = invoke("build", str(SAMPLE), "--out-root", str(tmp_path), *sets)
+    res = invoke("lure", "build", str(SAMPLE), "--out-root", str(tmp_path), *sets)
     assert res.exit_code == 1
     build = (tmp_path / "glide" / "striper_175_petg" / "latest").resolve()
     report = json.loads((build / "report.json").read_text(encoding="utf-8"))

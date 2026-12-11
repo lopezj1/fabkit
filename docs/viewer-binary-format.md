@@ -3,7 +3,7 @@
 The print and CNC previews (W6, W7) get G-code as one compact binary blob instead of
 parsing text in the browser (epic #54, decision 1). The Python encoder lives in
 `fabcore.viewer` (`toolpath.py` extracts the segments, `binfmt.py` writes the bytes), and
-`lure toolpath <file>` runs it from the terminal. The API serves the same bytes, compressed,
+`fab toolpath <file>` runs it from the terminal. The API serves the same bytes, compressed,
 at `GET /builds/{path}/toolpath/{file}.bin` (W1).
 
 ## Model

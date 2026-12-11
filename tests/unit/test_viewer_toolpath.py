@@ -402,11 +402,11 @@ def test_cli(tmp_path: Path):
 
 # --- performance on the owner's full samples (local only) -----------------------------------
 
-SAMPLES = os.environ.get("LUREGEN_TOOLPATH_SAMPLES")
+SAMPLES = os.environ.get("FABKIT_TOOLPATH_SAMPLES")
 
 
 @pytest.mark.integration
-@pytest.mark.skipif(not SAMPLES, reason="set LUREGEN_TOOLPATH_SAMPLES to a folder of samples")
+@pytest.mark.skipif(not SAMPLES, reason="set FABKIT_TOOLPATH_SAMPLES to a folder of samples")
 def test_large_samples_perf(tmp_path: Path):
     files = [p for p in sorted(Path(SAMPLES).iterdir()) if p.suffix in (".gcode", ".txt", ".nc")]
     assert files

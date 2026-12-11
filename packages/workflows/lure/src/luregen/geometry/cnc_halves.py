@@ -13,7 +13,7 @@ glue-face side is a flat-bottomed recess cut straight down from that face:
 `GlueFacePocket.solid()` is the build-time shape (build123d, imported lazily) that the glide
 family subtracts for mass properties; the 2D/mesh helpers below (`split_halves`,
 `silhouette_xz`, `glue_face_xz`) work on the exported section meshes and need only
-trimesh/manifold3d/shapely, so `lure fab` never has to rebuild the CAD model.
+trimesh/manifold3d/shapely, so `fab make` never has to rebuild the CAD model.
 """
 
 from __future__ import annotations

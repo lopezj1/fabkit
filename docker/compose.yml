@@ -1,9 +1,9 @@
-# luregen on the home server (#69): one service, LAN only, no auth. See docs/deploy.md.
+# fabkit on the home server (#69): one service, LAN only, no auth. See docs/deploy.md.
 #   GIT_SHA=$(git rev-parse --short HEAD) docker compose -f docker/compose.yml up -d --build
 # Paths are relative to this file: the repo checkout's spec/, builds/ and uploads/ are the data.
-name: luregen
+name: fabkit
 services:
-  luregen:
+  fabkit:
     build:
       context: ..
       dockerfile: docker/Dockerfile
@@ -11,12 +11,13 @@ services:
         GIT_SHA: ${GIT_SHA:-}
         GIT_DIRTY: ${GIT_DIRTY:-0}
         WITH_SNAPMAKER: ${WITH_SNAPMAKER:-0}
-    image: luregen:latest
+    image: fabkit:latest
     user: "1000:1000"
     # LAN only: the app has no auth. Never forward this port to the internet. Host port:
-    # LUREGEN_PORT (default 8000). To listen on one interface only, use "<lan-ip>:8000:8000".
+    # FABKIT_PORT (default 8000; the old LUREGEN_PORT still works). To listen on one
+    # interface only, use "<lan-ip>:8000:8000".
     ports:
-      - "${LUREGEN_PORT:-8000}:8000"
+      - "${FABKIT_PORT:-${LUREGEN_PORT:-8000}}:8000"
     volumes:
       - ../spec:/data/spec
       - ../builds:/data/builds

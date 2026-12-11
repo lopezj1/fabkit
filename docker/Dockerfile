@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
-# luregen deploy image (#69): API + built SPA + Python/OCP + extracted OrcaSlicer, one container.
+# fabkit deploy image (#69): API + built SPA + Python/OCP + extracted OrcaSlicer, one container.
 # Build from the repo root (see docs/deploy.md):
-#   docker build -f docker/Dockerfile --build-arg GIT_SHA=$(git rev-parse --short HEAD) -t luregen .
-#   docker build -f docker/Dockerfile --target test -t luregen:test .   # + dev deps and tests/
+#   docker build -f docker/Dockerfile --build-arg GIT_SHA=$(git rev-parse --short HEAD) -t fabkit .
+#   docker build -f docker/Dockerfile --target test -t fabkit:test .   # + dev deps and tests/
 # Stages: web (node) → python (uv venv) → orca (AppImage extract) → base → test | runtime.
 
 # --- 1. SPA ---------------------------------------------------------------------------------
@@ -63,7 +63,7 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     && rm -rf /var/lib/apt/lists/*
 # ubuntu:24.04 ships user `ubuntu` with UID/GID 1000; rename it so files on the volumes
 # belong to the usual first user on the host.
-RUN usermod -l luregen -d /home/luregen -m ubuntu && groupmod -n luregen ubuntu
+RUN usermod -l fabkit -d /home/fabkit -m ubuntu && groupmod -n fabkit ubuntu
 COPY --from=python /opt/python /opt/python
 COPY --from=python /opt/venv /opt/venv
 COPY --from=orca /opt/orca /opt/orca
@@ -72,21 +72,21 @@ COPY --from=orca /opt/snapmaker-orca /opt/snapmaker-orca
 RUN ln -s /opt/orca/AppRun /usr/local/bin/orca-slicer \
     && if [ -x /opt/snapmaker-orca/AppRun ]; then \
          ln -s /opt/snapmaker-orca/AppRun /usr/local/bin/snapmaker-orca; fi
-# `lure serve --root /data` serves <root>/web/dist; spec/, builds/, uploads/ are volumes.
+# `fab serve --root /data` serves <root>/web/dist; spec/, builds/, uploads/ are volumes.
 COPY --from=web --chown=1000:1000 /src/web/dist /data/web/dist
 RUN mkdir -p /data/spec /data/builds /data/uploads && chown 1000:1000 /data /data/*
 ENV PATH=/opt/venv/bin:$PATH \
-    HOME=/home/luregen \
+    HOME=/home/fabkit \
     PYTHONUNBUFFERED=1 \
     UV_PYTHON_INSTALL_DIR=/opt/python \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     UV_PYTHON_PREFERENCE=only-managed \
-    LUREGEN_SLICER_RUNTIME=host
+    FABKIT_SLICER_RUNTIME=host
 # No .git in the image: build stamps and /api/health take the commit from here.
 ARG GIT_SHA=
 ARG GIT_DIRTY=0
-ENV LUREGEN_GIT_SHA=$GIT_SHA \
-    LUREGEN_GIT_DIRTY=$GIT_DIRTY
+ENV FABKIT_GIT_SHA=$GIT_SHA \
+    FABKIT_GIT_DIRTY=$GIT_DIRTY
 ENTRYPOINT ["/usr/bin/tini", "--"]
 
 # --- 5a. Test target: dev deps + tests/ + spec/ in /app (pytest -m integration) -------------
@@ -111,4 +111,4 @@ WORKDIR /data
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
-CMD ["lure", "serve", "--host", "0.0.0.0", "--port", "8000", "--root", "/data"]
+CMD ["fab", "serve", "--host", "0.0.0.0", "--port", "8000", "--root", "/data"]

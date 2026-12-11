@@ -210,7 +210,7 @@ def write_profiles(
         "repo": app.repo,
         "tag": app.tag,
         "dropped_keys": list(app.drop_keys),
-        "generated_by": "lure sync-profiles",
+        "generated_by": "fab sync-profiles",
         "chains": {kind: p.chain for kind, p in profiles.items()},
     }
     (out / "source.json").write_text(dump_profile(source), encoding="utf-8", newline="\n")

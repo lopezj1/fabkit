@@ -1,7 +1,7 @@
 """Bait families: one module per family behind the `LureFamily` protocol.
 
 A family turns the outer envelope into its fabricated sections (joints, internals,
-pockets) and describes each section's parts for the mass properties. `lure build` drives
+pockets) and describes each section's parts for the mass properties. `fab lure build` drives
 the shared stages (config, stations, envelope, mass properties, export, report) and calls
 the family for everything in between.
 
@@ -34,7 +34,7 @@ class FamilyError(RuntimeError):
 
 @dataclass
 class FamilyBuild:
-    """What a family hands back to `lure build`."""
+    """What a family hands back to `fab lure build`."""
 
     sections: dict[str, Any]  # name → build123d Solid, in export order
     mass_inputs: list[SectionInput]

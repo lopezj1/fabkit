@@ -149,7 +149,7 @@
       const source = sourceForBuild(buildSources, builds, cb);
       notice = source
         ? ''
-        : `${cb.family}/${cb.variant} ${cb.stamp} has no CNC G-code (lure fab --format cnc)`;
+        : `${cb.family}/${cb.variant} ${cb.stamp} has no CNC G-code (fab make --format cnc)`;
       if (source && source.id !== loadedId) {
         selected = source.id;
         follow = source.id;

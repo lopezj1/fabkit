@@ -1,1 +1,1 @@
-"""Web API for `lure serve` (needs the `web` dependency group)."""
+"""Web API for `fab serve` (needs the `web` dependency group)."""

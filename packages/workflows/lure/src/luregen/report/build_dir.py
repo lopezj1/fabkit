@@ -124,7 +124,7 @@ def _fin_md(fin: dict) -> list[str]:
         f"- Screw: {sc['name']}, sideways through the tail and the tab at x = {sc['x_mm']:g}, "
         f"z = {sc['z_mm']:g} mm; pilot ⌀{sc['pilot_d_mm']:g} mm (tail), ⌀{sc['tab_hole_d_mm']:g}"
         f" mm (tab); tail {sc['body_width_mm']:.1f} mm wide there, screw {sc['length_mm']:g} mm.",
-        "- Print it with `lure fab <build> --format print` (all parts) or `--parts fin`.",
+        "- Print it with `fab make <build> --format print` (all parts) or `--parts fin`.",
     ]
 
 

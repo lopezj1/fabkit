@@ -1,4 +1,4 @@
-"""`lure fab --format cnc`: a CNC build folder → verified G-code for both setups.
+"""`fab make --format cnc`: a CNC build folder → verified G-code for both setups.
 
 Reads only the build folder (resolved.toml, report.json, model/<section>.stl) plus the
 router's spec folder (post, machine, tools, feeds). Writes `<build>/fab/cnc/`:
@@ -162,7 +162,7 @@ def load_halves(build: Path, sections: list[str]) -> list[st.Half]:
     for name in sections:
         path = build / "model" / f"{name}.stl"
         if not path.is_file():
-            raise CncJobError(f"missing {path}: run `lure build` first")
+            raise CncJobError(f"missing {path}: run `fab lure build` first")
         right, left = ch.split_halves(trimesh.load(path, force="mesh"))
         sil = ch.silhouette_xz(right)
         glue = ch.glue_face_xz(right)
@@ -274,7 +274,8 @@ def run(build: Path, spec: Path, machine_name: str | None = None) -> CncResult:
     if cfg.process.method != "cnc":
         raise CncJobError(
             f"this build is process.method = {cfg.process.method!r}; CNC needs a cnc build "
-            "(e.g. `lure build <variant> --set process.method=cnc --set process.material=basswood`)"
+            "(e.g. `fab lure build <variant> --set process.method=cnc "
+            "--set process.material=basswood`)"
         )
     report = json.loads((build / "report.json").read_text(encoding="utf-8"))
     if report.get("status") != "built":
@@ -490,7 +491,7 @@ def fin_notes(report: dict) -> list[str]:
     sc = fin["screw"]
     return [
         f"Tail fin: printed separately in {fin['material']} ({fin['mass_g']} g): run "
-        "`lure fab <this build> --format print` (it prints only the fin for a CNC build).",
+        "`fab make <this build> --format print` (it prints only the fin for a CNC build).",
         f"Tail: drill the ⌀{sc['pilot_d_mm']:g} mm screw pilot sideways (along y) through the "
         f"tail at x = {sc['x_mm']:g}, z = {sc['z_mm']:g} mm, through the fin slot.",
         f"Fin: slide the tab into the slot, glue if wanted, and drive the {sc['name']} "

@@ -252,6 +252,10 @@ def scale_to_weight(cfg: "LureConfig", table: "StationTable", env):
     return cfg, station_table_for(cfg), report
 
 
+# Registered under the lure workflow group: `fab lure <cmd>` (#137).
+GROUP = "lure"
+
+
 def register(app: typer.Typer) -> None:
     @app.command("build")
     def build(

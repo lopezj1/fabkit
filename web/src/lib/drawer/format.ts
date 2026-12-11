@@ -34,12 +34,12 @@ export function stampSha(stamp: string): string {
   return m ? m[1] : '';
 }
 
-/** A job's argv (`python -m luregen --progress json build …`) → `lure build …`. */
+/** A job's argv (`python -m luregen --progress json lure build …`) → `fab lure build …`. */
 export function cliCommand(argv: readonly string[]): string {
   let i = argv.indexOf('luregen');
   i = i < 0 ? 0 : i + 1;
   if (argv[i] === '--progress') i += 2;
-  return ['lure', ...argv.slice(i).map(shellQuote)].join(' ');
+  return ['fab', ...argv.slice(i).map(shellQuote)].join(' ');
 }
 
 function shellQuote(arg: string): string {

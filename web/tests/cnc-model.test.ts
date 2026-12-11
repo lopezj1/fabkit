@@ -3,7 +3,7 @@
  *
  * `tests/unit/test_toolpath_reader_ts.py::test_ts_cnc_model` encodes the golden NC files,
  * writes probes (job time → expected tool position) as JSON and runs
- * `node --test web/tests/cnc-model.test.ts` with LUREGEN_CNC_CASES=<cases.json>.
+ * `node --test web/tests/cnc-model.test.ts` with FABKIT_CNC_CASES=<cases.json>.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -35,7 +35,7 @@ interface Case {
   probes: Probe[];
 }
 
-const casesFile = process.env.LUREGEN_CNC_CASES;
+const casesFile = process.env.FABKIT_CNC_CASES;
 
 function load(c: Case) {
   return buildJob(
