@@ -37,9 +37,9 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
 
-    entries = yaml.safe_load(a.manifest.read_text())
+    entries = yaml.safe_load(a.manifest.read_text(encoding="utf-8"))
     state_path = a.manifest.with_suffix(".state.json")
-    state = json.loads(state_path.read_text()) if state_path.exists() else {}
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
 
     keys = [e["key"] for e in entries]
     for e in entries:
@@ -57,7 +57,7 @@ def main() -> None:
             payload = {"title": e["title"], "body": body, "labels": e["labels"]}
             issue = gh_api(f"repos/{a.repo}/issues", "--input", "-", stdin=json.dumps(payload))
             state[key] = {"number": issue["number"], "id": issue["id"], "linked": False}
-            state_path.write_text(json.dumps(state, indent=2))
+            state_path.write_text(json.dumps(state, indent=2), encoding="utf-8", newline="\n")
             print(f"created #{issue['number']:<4} {key:6} {e['title']}")
 
         parent = e.get("parent")
@@ -68,7 +68,7 @@ def main() -> None:
                 f"sub_issue_id={state[key]['id']}",
             )
             state[key]["linked"] = True
-            state_path.write_text(json.dumps(state, indent=2))
+            state_path.write_text(json.dumps(state, indent=2), encoding="utf-8", newline="\n")
             print(f"linked  #{state[key]['number']} under #{state[parent]['number']}")
 
 

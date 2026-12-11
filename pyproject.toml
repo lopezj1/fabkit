@@ -43,7 +43,12 @@ extend-exclude = [".claude/worktrees"]
 src = ["packages/fabcore/src", "packages/workflows/lure/src", "tests"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "SIM"]
+select = ["E", "F", "I", "B", "UP", "SIM", "PLW1514"]
+# PLW1514 (unspecified-encoding, #148) is a preview rule: explicit-preview-rules turns on
+# only preview rules named above, so no other preview behaviour leaks in. Windows' default
+# encoding is cp1252, so every text read/write names encoding="utf-8".
+preview = true
+explicit-preview-rules = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -53,7 +53,14 @@ uv run lure serve [--host 127.0.0.1 --port 8000 --root .] [--dump-openapi web/op
 cd web && npm ci && npm run dev           # Vite on :5173, proxies /api to :8000
 npm run build | check | lint | format | gen:api
 ```
-Python 3.13 via uv. Node 24 and npm live in `~/.local/bin` on the dev host (no system Node); put it on `PATH`. System libs needed by the OCP wheel: `libgl1 libx11-6`. Slicing uses `xvfb-run` only for thumbnails.
+Python 3.13 via uv.
+
+**Dev host: Windows 11** (#148), checkout at `C:\Users\Josh\dev\fabkit`, next to VectorCraft, Fusion 360 and Carbide Create. WSL is no longer used. CI on Linux stays the reference, and a `windows-latest` job runs the same tests.
+- Node and npm are the system install (`C:\Program Files\nodejs`, already on `PATH`); CI pins Node 24.
+- `uv run pytest` passes without `PYTHONUTF8`: every text read/write names `encoding="utf-8"` (ruff `PLW1514` catches the calls it can type) and `write_text` uses `newline="\n"`, so outputs are byte-identical across OSes. `.gitattributes` keeps text LF whatever `core.autocrlf` says.
+- Build-dir `latest` is a symlink where allowed, else a directory junction (Windows without Developer Mode), else a pointer file. Read it through `fabcore.report.build_dir` (`resolve_build_dir`, `latest_target`, `follow_latest`), never `is_symlink()`.
+- Slicing on Windows runs the pinned portable zip (`windows_zip_url` in `machine.toml`), unzipped into `%USERPROFILE%\.cache\luregen\slicers`; no `xvfb-run`, no Docker runtime.
+- Linux hosts (CI, the image) need `libgl1 libx11-6` for the OCP wheel; slicing there uses `xvfb-run` only for thumbnails.
 
 ## Issue hierarchy
 
@@ -113,6 +120,12 @@ Python 3.13 via uv. Node 24 and npm live in `~/.local/bin` on the dev host (no s
    ```
    Tick completed checklist items in the issue body.
 
+## Sessions and dev logs
+
+- One Claude Code session per feature, started in this repo folder, ending in a PR. No long-running sessions, and no work for other repositories from here.
+- At the end of each feature, add a dev-log entry `docs/devlog/YYYY-MM-DD-<slug>.md`: what changed, before/after numbers, gotchas, screenshots. Diagram sources and renders go in `docs/devlog/assets/`. No licensed character art in this public repo.
+- Blog posts are written in separate sessions in `C:\Users\Josh\Documents\quartz-blog`, from dev logs and PRs only.
+
 ## Public repo hygiene
 
 - Keep commercial plans, product naming and licensing discussion out of the repo, issues and commits. Those stay in the private spec doc (link in `CLAUDE.local.md`).
@@ -129,5 +142,6 @@ Python 3.13 via uv. Node 24 and npm live in `~/.local/bin` on the dev host (no s
 - build123d `tessellate`, `export_stl` and `Mesher` use relative deflection and a cached triangulation, and BRepMesh ignores deflection on the pointed loft face. Mesh through `luregen.geometry.export.tessellate`.
 - Don't use `Solid.max_fillet()`; use `envelope.max_fillet` (a bounded bisection). Don't constrain tip tangents on the profile25d outline.
 - The OrcaSlicer AppImages need glibc 2.38 (Ubuntu 24.04); hosts with older glibc (Debian 12 has 2.36) run them in a container (`tools/orca-runtime/Dockerfile`). That needs `docker run --init`: with `xvfb-run` as PID 1 it never gets Xvfb's ready signal and hangs. Choose the runtime with `machine.toml [runtime] mode = auto|host|docker` or `LUREGEN_SLICER_RUNTIME`.
+- The Windows OrcaSlicer 2.5.1 CLI segfaults (exit 0xC0000005, no output) when a filament is loaded with a machine profile that sets `printer_extruder_id`. `[apps.orca] windows_drop_keys` removes it from temporary profile copies at slice time on Windows only. The Windows CLI prints nothing to stdout except for `--info`; read `result.json` and the exit code.
 - OrcaSlicer: never mix the Snapmaker Orca fork's profiles with upstream's binary, or vice versa. The U1 stock process enables the prime tower (pass `--enable-prime-tower=0`). Feed STL, not 3MF. Boolean overrides use `--key=0`.
 - Carbide Motion rejects G80–G83 (expand drilling into pecks) and ignores G54–59 (never emit G10/G92). `M6 Tn` triggers its tool-change prompt and the BitSetter. Post in mm. Snap arc endpoints to the output precision (avoids GRBL error 33).

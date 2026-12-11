@@ -21,14 +21,18 @@ def test_help_lists_all_subcommands():
 def test_new_command_module_is_discovered_without_editing_cli(tmp_path: Path, monkeypatch):
     pkg = tmp_path / "fakecmds"
     pkg.mkdir()
-    (pkg / "__init__.py").write_text("")
-    (pkg / "_private.py").write_text("raise RuntimeError('private modules are skipped')\n")
+    (pkg / "__init__.py").write_text("", encoding="utf-8", newline="\n")
+    (pkg / "_private.py").write_text(
+        "raise RuntimeError('private modules are skipped')\n", encoding="utf-8", newline="\n"
+    )
     (pkg / "hello.py").write_text(
         "import typer\n\n"
         "def register(app):\n"
         "    @app.command('hello')\n"
         "    def hello():\n"
-        "        typer.echo('hi')\n"
+        "        typer.echo('hi')\n",
+        encoding="utf-8",
+        newline="\n",
     )
     monkeypatch.syspath_prepend(str(tmp_path))
     fakecmds = importlib.import_module("fakecmds")

@@ -11,6 +11,7 @@ Without it, both functions are no-ops, so commands can call them unconditionally
 import json
 import os
 import sys
+from pathlib import PurePath
 from typing import Any
 
 ENV = "LUREGEN_PROGRESS"
@@ -22,9 +23,14 @@ def enabled() -> bool:
     return os.environ.get(ENV) == "1"
 
 
+def _plain(value: Any) -> str:
+    # Paths always with `/` (Windows accepts them too), so results read the same on every OS.
+    return value.as_posix() if isinstance(value, PurePath) else str(value)
+
+
 def _emit(prefix: str, data: dict[str, Any]) -> None:
     if enabled():
-        print(prefix + json.dumps(data, default=str), file=sys.stderr, flush=True)
+        print(prefix + json.dumps(data, default=_plain), file=sys.stderr, flush=True)
 
 
 def emit(stage: str, frac: float | None = None, msg: str = "") -> None:
@@ -33,5 +39,5 @@ def emit(stage: str, frac: float | None = None, msg: str = "") -> None:
 
 
 def result(**data: Any) -> None:
-    """Report the command's final machine-readable result (paths are stringified)."""
+    """Report the command's final machine-readable result (paths become `/`-separated)."""
     _emit(RESULT_PREFIX, data)

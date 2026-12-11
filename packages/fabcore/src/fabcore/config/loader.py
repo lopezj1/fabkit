@@ -42,13 +42,13 @@ def load_layered(path: Path, path_keys: PathKeys = ()) -> dict[str, Any]:
         if not current.is_file():
             raise ConfigError(f"config file not found: {current}")
         chain.append(current)
-        data = tomllib.loads(current.read_text())
+        data = tomllib.loads(current.read_text(encoding="utf-8"))
         parent = data.get("extends")
         current = (current.parent / parent).resolve() if parent else None
 
     merged: dict[str, Any] = {}
     for file in reversed(chain):
-        data = tomllib.loads(file.read_text())
+        data = tomllib.loads(file.read_text(encoding="utf-8"))
         data.pop("extends", None)
         merged = deep_merge(merged, absolutize_paths(data, file.parent, path_keys))
     return merged

@@ -59,7 +59,7 @@ def test_build_writes_sections_and_report(builds, case):
     for stem in ("head", "tail", "body"):
         for ext in ("step", "stl", "3mf"):
             assert (model / f"{stem}.{ext}").stat().st_size > 0
-    report = json.loads((build / "report.json").read_text())
+    report = json.loads((build / "report.json").read_text(encoding="utf-8"))
     assert report["status"] == "built"
     env = report["envelope"]
     assert env["style"] == ("loft3d" if case == "print" else "profile25d")
@@ -81,13 +81,13 @@ def test_build_writes_sections_and_report(builds, case):
     assert report["summary"]["verdict"]["status"] == report["verdict"]["status"]
     assert report["summary"]["cg_mm"] == lure["cg_mm"]
     assert (build / report["diagram"]).stat().st_size > 0
-    md = (build / "report.md").read_text()
+    md = (build / "report.md").read_text(encoding="utf-8")
     assert "## Envelope" in md and "## Verdict" in md and "cg_cb.png" in md
 
 
 @pytest.mark.slow
 def test_print_build_has_sealed_cavities(builds):
-    report = json.loads((builds["print"] / "report.json").read_text())
+    report = json.loads((builds["print"] / "report.json").read_text(encoding="utf-8"))
     geo = report["geometry"]
     for name in ("head", "tail"):
         cav = geo["internals"][name]
@@ -101,7 +101,7 @@ def test_print_build_has_sealed_cavities(builds):
 
 @pytest.mark.slow
 def test_cnc_build_has_no_cavity(builds):
-    report = json.loads((builds["cnc"] / "report.json").read_text())
+    report = json.loads((builds["cnc"] / "report.json").read_text(encoding="utf-8"))
     assert report["geometry"]["internals"] is None
     assert report["sections"]["head"]["density"] < 1.0  # basswood + ballast
 

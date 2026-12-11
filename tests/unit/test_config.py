@@ -83,7 +83,7 @@ def test_unknown_hardware_id_rejected(mini_spec: Path):
 def test_resolved_round_trip(mini_spec: Path, tmp_path: Path):
     cfg = load_config(mini_spec / "designs" / "fam" / "variants" / "v.toml")
     path = tmp_path / "resolved.toml"
-    path.write_text(dump_resolved(cfg))
+    path.write_text(dump_resolved(cfg), encoding="utf-8", newline="\n")
     assert load_resolved(path) == cfg
 
 

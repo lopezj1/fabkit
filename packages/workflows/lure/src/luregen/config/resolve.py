@@ -78,7 +78,7 @@ def dump_resolved(cfg: LureConfig) -> str:
 
 
 def load_resolved(path: Path) -> LureConfig:
-    cfg = LureConfig.model_validate(tomllib.loads(path.read_text()))
+    cfg = LureConfig.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
     if not cfg.is_resolved:
         raise ConfigError(f"{path} is not a fully resolved config")
     return cfg

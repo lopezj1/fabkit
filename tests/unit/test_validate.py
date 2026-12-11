@@ -67,7 +67,8 @@ def test_run_guarded_returns_values_and_shapes():
 
 
 def test_run_guarded_catches_a_crash():
-    with pytest.raises(GuardedCrash, match="SIGABRT"):
+    # abort() is SIGABRT on POSIX and a fail-fast exit (0xC0000409) on Windows.
+    with pytest.raises(GuardedCrash, match="SIGABRT|0xC0000409"):
         run_guarded(os.abort)
 
 

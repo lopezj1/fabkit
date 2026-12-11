@@ -252,7 +252,7 @@ def write_programs(
         for name, sub in parts:
             text = post_program(sub, post, machine)
             path = out / name
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8", newline="\n")
             rep = verify(text, post, machine, safe_z=None, below_stock_mm=below_stock_mm)
             files.append(
                 NcFile(
@@ -276,7 +276,7 @@ def run(build: Path, spec: Path, machine_name: str | None = None) -> CncResult:
             f"this build is process.method = {cfg.process.method!r}; CNC needs a cnc build "
             "(e.g. `lure build <variant> --set process.method=cnc --set process.material=basswood`)"
         )
-    report = json.loads((build / "report.json").read_text())
+    report = json.loads((build / "report.json").read_text(encoding="utf-8"))
     if report.get("status") != "built":
         raise CncJobError(f"build status is {report.get('status')!r}, not 'built'")
     machine_name = machine_name or default_machine(spec)
@@ -351,8 +351,10 @@ def run(build: Path, spec: Path, machine_name: str | None = None) -> CncResult:
         for cut in cuts.values()
         if cut.tool.id in used
     }
-    (out / "cnc.json").write_text(json.dumps(summary, indent=2) + "\n")
-    (out / "setup.md").write_text(setup_sheet(summary))
+    (out / "cnc.json").write_text(
+        json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    (out / "setup.md").write_text(setup_sheet(summary), encoding="utf-8", newline="\n")
     progress.emit("cnc", 1.0, "done")
     return CncResult(out, files, summary, warnings)
 
@@ -377,7 +379,7 @@ def simulate_setups(layout, ctx, features, files: list[NcFile], build: Path, out
 
     results: dict[str, dict] = {}
     for setup in st.SETUP_NAMES:
-        texts = [(build / f.path).read_text() for f in files if f.setup == setup]
+        texts = [(build / f.path).read_text(encoding="utf-8") for f in files if f.setup == setup]
         if not texts:
             continue
         stock = Heightmap.block((0.0, 0.0), (layout.length, layout.width), 0.0, SIM_RES)

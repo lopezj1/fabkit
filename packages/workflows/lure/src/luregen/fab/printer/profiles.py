@@ -202,7 +202,7 @@ def write_profiles(
     paths = machine.profile_paths(app_key)
     paths.update({k: out / f"{k}.json" for k in profiles if k not in PROFILE_KINDS})
     for kind, path in paths.items():
-        path.write_text(dump_profile(profiles[kind].data))
+        path.write_text(dump_profile(profiles[kind].data), encoding="utf-8", newline="\n")
         written.append(path)
     source = {
         "app": app.key,
@@ -213,7 +213,7 @@ def write_profiles(
         "generated_by": "lure sync-profiles",
         "chains": {kind: p.chain for kind, p in profiles.items()},
     }
-    (out / "source.json").write_text(dump_profile(source))
+    (out / "source.json").write_text(dump_profile(source), encoding="utf-8", newline="\n")
     written.append(out / "source.json")
     return written
 

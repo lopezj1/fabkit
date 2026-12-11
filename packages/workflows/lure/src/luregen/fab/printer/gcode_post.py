@@ -98,6 +98,6 @@ def insert_pauses_file(
     path: Path, zs: list[float], command: str = "M600", out: Path | None = None
 ) -> list[Pause]:
     """`insert_pauses` on a file, rewriting it in place unless `out` is given."""
-    text, pauses = insert_pauses(Path(path).read_text(), zs, command)
-    Path(out or path).write_text(text)
+    text, pauses = insert_pauses(Path(path).read_text(encoding="utf-8"), zs, command)
+    Path(out or path).write_text(text, encoding="utf-8", newline="\n")
     return pauses

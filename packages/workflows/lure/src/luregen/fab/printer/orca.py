@@ -1,12 +1,16 @@
 """OrcaSlicer CLI runner (#32).
 
-Finds the pinned slicer (on PATH, or as an AppImage extracted into the cache, downloading it
-if needed), builds the `--slice` command from the flattened profiles and the machine's lure
-overrides, and runs it. Each STL is sliced on its own, so every section gets its own G-code.
+Finds the pinned slicer (on PATH, or as an AppImage / Windows portable zip extracted into the
+cache, downloading it if needed), builds the `--slice` command from the flattened profiles and
+the machine's lure overrides, and runs it. Each STL is sliced on its own, so every section gets
+its own G-code.
 
 The upstream AppImages are Ubuntu 24.04 builds (glibc 2.38, host GTK/WebKit). On older hosts
 the same extracted tree runs inside a small container (`tools/orca-runtime/Dockerfile`), with
 the cache, profiles, inputs and output folder bind-mounted at their host paths.
+
+On Windows (#148) the portable zip's executable runs on the host: no glibc check, no
+`xvfb-run`, and the container runtime is refused (it runs the Linux AppImage).
 """
 
 import contextlib
@@ -16,6 +20,7 @@ import shlex
 import shutil
 import subprocess
 import urllib.request
+import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -27,6 +32,11 @@ RUNTIME_DOCKERFILE = "tools/orca-runtime/Dockerfile"
 
 class SlicerError(RuntimeError):
     pass
+
+
+def is_windows() -> bool:
+    """A function, not a constant, so tests can pretend to be either OS."""
+    return os.name == "nt"
 
 
 @dataclass
@@ -54,6 +64,21 @@ def cached_apprun(machine: PrinterMachine, app: SlicerApp) -> Path:
     return app_cache_dir(machine, app) / "squashfs-root" / "AppRun"
 
 
+def portable_dir(machine: PrinterMachine, app: SlicerApp) -> Path:
+    return app_cache_dir(machine, app) / "portable"
+
+
+def cached_windows_exe(machine: PrinterMachine, app: SlicerApp) -> Path | None:
+    """The unzipped portable build's executable (at the top of the zip or one folder down)."""
+    root = portable_dir(machine, app)
+    if not app.windows_exe or not root.is_dir():
+        return None
+    for exe in (root / app.windows_exe, *sorted(root.glob(f"*/{app.windows_exe}"))):
+        if exe.is_file():
+            return exe
+    return None
+
+
 def download(url: str, dest: Path, timeout: float = 60.0) -> Path:
     """Download `url` to `dest` via a `.part` file, so an interrupted fetch never looks done."""
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -75,7 +100,12 @@ def extract_appimage(appimage: Path) -> Path:
     if target.exists():
         shutil.rmtree(target)
     proc = subprocess.run(
-        [str(appimage), "--appimage-extract"], cwd=appimage.parent, capture_output=True, text=True
+        [str(appimage), "--appimage-extract"],
+        cwd=appimage.parent,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     apprun = target / "AppRun"
     if proc.returncode != 0 or not apprun.exists():
@@ -83,8 +113,50 @@ def extract_appimage(appimage: Path) -> Path:
     return apprun
 
 
+def extract_zip(archive: Path, machine: PrinterMachine, app: SlicerApp) -> Path:
+    """Unzip a portable build into `portable/` (via a `.part` folder); return its executable."""
+    target = portable_dir(machine, app)
+    part = target.with_name(target.name + ".part")
+    shutil.rmtree(part, ignore_errors=True)
+    try:
+        with zipfile.ZipFile(archive) as zf:
+            zf.extractall(part)  # zipfile drops absolute and `..` member paths
+    except (OSError, zipfile.BadZipFile) as exc:
+        shutil.rmtree(part, ignore_errors=True)
+        raise SlicerError(f"extracting {archive} failed: {exc}") from exc
+    shutil.rmtree(target, ignore_errors=True)
+    part.replace(target)
+    exe = cached_windows_exe(machine, app)
+    if exe is None:
+        raise SlicerError(f"{archive.name} has no {app.windows_exe}")
+    return exe
+
+
+def _find_windows(machine: PrinterMachine, app: SlicerApp, fetch: bool) -> Path:
+    if not (app.windows_zip_url and app.windows_exe):
+        raise SlicerError(
+            f"{app.label} {app.version} has no Windows build pinned "
+            f"(windows_zip_url / windows_exe in machine.toml)"
+        )
+    if exe := cached_windows_exe(machine, app):
+        return exe
+    archive = app_cache_dir(machine, app) / str(app.windows_zip_name)
+    if not archive.exists():
+        if not fetch:
+            raise SlicerError(
+                f"{app.label} {app.version} not found: no `{app.binary}` on PATH and nothing in "
+                f"{app_cache_dir(machine, app)}. Allow the download or fetch the portable zip "
+                f"{app.windows_zip_url}"
+            )
+        download(app.windows_zip_url, archive, timeout=120.0)
+    exe = extract_zip(archive, machine, app)
+    archive.unlink(missing_ok=True)  # the unzipped tree is the cache; keep ~200 MB less
+    return exe
+
+
 def find_slicer(machine: PrinterMachine, app: SlicerApp, fetch: bool = True) -> Path:
-    """Return the slicer executable: `$LUREGEN_SLICER`, PATH, the cache, or a fresh download."""
+    """Return the slicer executable: `$LUREGEN_SLICER`, PATH, the cache, or a fresh download
+    (the AppImage on Linux, the portable zip on Windows)."""
     if env := os.environ.get("LUREGEN_SLICER"):
         path = Path(env).expanduser()
         if not path.exists():
@@ -92,6 +164,8 @@ def find_slicer(machine: PrinterMachine, app: SlicerApp, fetch: bool = True) -> 
         return path
     if on_path := shutil.which(app.binary):
         return Path(on_path)
+    if is_windows():
+        return _find_windows(machine, app, fetch)
     apprun = cached_apprun(machine, app)
     if apprun.exists():
         return apprun
@@ -124,9 +198,18 @@ def choose_runtime(machine: PrinterMachine, app: SlicerApp, slicer: Path | None 
     """`host` or `docker`, following `runtime.mode`.
 
     `auto` runs a natively installed slicer on the host; an extracted AppImage (`AppRun`) runs
-    on the host only when its glibc is at least the app's `min_glibc`.
+    on the host only when its glibc is at least the app's `min_glibc`. Windows is always
+    `host`: the container runs the Linux AppImage and is refused there.
     """
     mode = os.environ.get("LUREGEN_SLICER_RUNTIME", machine.runtime.mode)
+    if is_windows():
+        if mode == "docker":
+            raise SlicerError(
+                "the docker slicer runtime runs the Linux AppImage and is not supported on "
+                "Windows; set runtime.mode (or LUREGEN_SLICER_RUNTIME) to auto or host to run "
+                f"the {app.label} Windows build"
+            )
+        return "host"
     if mode in ("host", "docker"):
         return mode
     if slicer is not None and slicer.name != "AppRun":
@@ -145,7 +228,9 @@ def choose_runtime(machine: PrinterMachine, app: SlicerApp, slicer: Path | None 
 def docker_prefix(image: str, mounts: list[Path], workdir: Path) -> list[str]:
     """`docker run` arguments that run as the current user with `mounts` at their own paths."""
     # --init: xvfb-run must not be PID 1, or it never sees Xvfb's ready signal and hangs.
-    cmd = ["docker", "run", "--rm", "--init", "--user", f"{os.getuid()}:{os.getgid()}"]
+    cmd = ["docker", "run", "--rm", "--init"]
+    if hasattr(os, "getuid"):  # POSIX only; Windows never takes this path (choose_runtime)
+        cmd += ["--user", f"{os.getuid()}:{os.getgid()}"]
     cmd += ["-e", "HOME=/tmp", "-w", str(workdir)]
     for path in sorted({p.resolve() for p in mounts}):
         cmd += ["-v", f"{path}:{path}"]
@@ -160,10 +245,31 @@ def ensure_docker_image(image: str, repo_root: Path) -> None:
     if not dockerfile.is_file():
         raise SlicerError(f"docker image {image} missing and {dockerfile} not found")
     proc = subprocess.run(
-        ["docker", "build", "-t", image, str(dockerfile.parent)], capture_output=True, text=True
+        ["docker", "build", "-t", image, str(dockerfile.parent)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     if proc.returncode != 0:
         raise SlicerError(f"docker build of {image} failed: {proc.stderr.strip()[-800:]}")
+
+
+def without_keys(paths: list[Path], keys: tuple[str, ...], dest: Path) -> list[Path]:
+    """`paths`, with each profile that sets one of `keys` replaced by a copy in `dest` without
+    them (profiles without those keys are used as they are)."""
+    out = []
+    for path in paths:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not any(k in data for k in keys):
+            out.append(path)
+            continue
+        dest.mkdir(parents=True, exist_ok=True)
+        copy = dest / path.name
+        trimmed = {k: v for k, v in data.items() if k not in keys}
+        copy.write_text(json.dumps(trimmed, indent=4), encoding="utf-8", newline="\n")
+        out.append(copy)
+    return out
 
 
 # --- command -------------------------------------------------------------------------------
@@ -246,6 +352,11 @@ def slice_stl(
 
     slicer = find_slicer(machine, app, fetch=fetch).resolve()
     runtime = choose_runtime(machine, app, slicer)
+    if is_windows() and app.windows_drop_keys:
+        keys, dest = app.windows_drop_keys, work / "profiles"
+        trimmed = without_keys(list(profiles.values()), keys, dest)
+        profiles = dict(zip(profiles, trimmed, strict=True))
+        filaments = without_keys(filaments, keys, dest) if filaments else None
     base = {} if replace_overrides else machine.overrides
     overrides = {**base, **(extra_overrides or {})}
     fil = {"filaments": filaments, "filament_ids": filament_ids}
@@ -258,23 +369,29 @@ def slice_stl(
         argv += ["timeout", str(int(machine.runtime.timeout_s))]
         argv += build_command(slicer, profiles, overrides, stl, work, xvfb=True, **fil)
     else:
-        argv = build_command(
-            slicer, profiles, overrides, stl, work, xvfb=bool(shutil.which("xvfb-run")), **fil
-        )
+        xvfb = not is_windows() and bool(shutil.which("xvfb-run"))
+        argv = build_command(slicer, profiles, overrides, stl, work, xvfb=xvfb, **fil)
 
     log = outdir / f"{stl.stem}.slice.log"
     try:
         proc = subprocess.run(
-            argv, cwd=work, capture_output=True, text=True, timeout=machine.runtime.timeout_s
+            argv,
+            cwd=work,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",  # the Windows build may log in the ANSI code page
+            timeout=machine.runtime.timeout_s,
         )
         returncode, output = proc.returncode, proc.stdout + proc.stderr
     except subprocess.TimeoutExpired as exc:
         returncode, output = -1, f"timed out after {exc.timeout}s\n"
-    log.write_text("$ " + shlex.join(argv) + "\n\n" + output)
+    shown = subprocess.list2cmdline(argv) if is_windows() else shlex.join(argv)
+    log.write_text("$ " + shown + "\n\n" + output, encoding="utf-8", newline="\n")
 
     result: dict[str, Any] = {}
     with contextlib.suppress(OSError, ValueError):
-        result = json.loads((work / "result.json").read_text())
+        result = json.loads((work / "result.json").read_text(encoding="utf-8"))
     gcode = None
     plates = sorted(work.glob("plate_*.gcode"))
     if returncode == 0 and plates:

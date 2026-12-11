@@ -169,8 +169,8 @@ class Program(Strict):
         return cls.model_validate_json(text)
 
     def save(self, path: Path) -> None:
-        path.write_text(self.to_json() + "\n")
+        path.write_text(self.to_json() + "\n", encoding="utf-8", newline="\n")
 
     @classmethod
     def load(cls, path: Path) -> "Program":
-        return cls.from_json(path.read_text())
+        return cls.from_json(path.read_text(encoding="utf-8"))

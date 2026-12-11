@@ -18,10 +18,10 @@ def test_two_builds_and_latest(sample_variant: Path, tmp_path: Path):
     assert first.parent == out / "glide" / "striper_175_petg"
     assert resolve_build_dir(first.parent) == second
     assert load_resolved(second / "resolved.toml") == cfg
-    report = json.loads((second / "report.json").read_text())
+    report = json.loads((second / "report.json").read_text(encoding="utf-8"))
     assert report["status"] == "config_only"
     assert any("placeholder" in w for w in report["warnings"])
-    assert (second / "report.md").read_text().startswith("# striper_175_petg")
+    assert (second / "report.md").read_text(encoding="utf-8").startswith("# striper_175_petg")
 
 
 def test_build_then_check_cli(sample_variant: Path, tmp_path: Path):

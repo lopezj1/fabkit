@@ -235,14 +235,14 @@ def test_setup2_golden_and_verified(tmp_path, split):
     folder = GOLDEN / ("cnc3d_split" if split else "cnc3d_single")
     for f in files:
         assert f.ok, f.issues
-        text = (tmp_path / f.path).read_text()
+        text = (tmp_path / f.path).read_text(encoding="utf-8")
         n_m6 = len(re.findall(r"^M6T\d+$", text, re.M))
         assert n_m6 == (1 if split else 2)  # every file measures its own tools
         assert not re.search(r"G8[0-3]\D|G10|G92|G19", text)  # plain G1 raster, no G19
         path = folder / f.path
         if os.environ.get("UPDATE_GOLDEN"):
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8", newline="\n")
         # bytes, not text: line endings and encoding are part of the golden (#139)
         assert (tmp_path / f.path).read_bytes() == path.read_bytes(), (
             f"{path.name} changed; UPDATE_GOLDEN=1 if intended"
@@ -262,7 +262,7 @@ def test_setup2_golden_and_verified(tmp_path, split):
 def test_ball_finish_sim_matches_the_halves(tmp_path):
     layout, ctx = make_layout(), make_ctx()
     files = _write(tmp_path, layout, ctx, split=True)
-    texts = [(tmp_path / f.path).read_text() for f in files if f.setup == "setup2"]
+    texts = [(tmp_path / f.path).read_text(encoding="utf-8") for f in files if f.setup == "setup2"]
     sim, target = _sim_vs_target(texts, layout, "setup2")
     floor = st.floor_z(layout, ctx)
     part = np.isfinite(target)
@@ -286,7 +286,7 @@ def test_flat_finish_owner_defaults(tmp_path):
     files = _write(tmp_path, layout, ctx, split=True)
     assert [f.path for f in files][-1] == "setup2_02_flat_0.794.nc"
     assert all(f.ok for f in files)
-    texts = [(tmp_path / f.path).read_text() for f in files]
+    texts = [(tmp_path / f.path).read_text(encoding="utf-8") for f in files]
     sim, target = _sim_vs_target(texts, layout, "setup2", res=0.05)
     part = np.isfinite(target)
     surface = part & (target > st.floor_z(layout, ctx) + 0.05)

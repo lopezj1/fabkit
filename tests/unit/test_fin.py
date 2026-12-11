@@ -42,7 +42,7 @@ def test_variant_resolves_fin_material_and_screw(cfg):
 
 def test_resolved_round_trip(cfg, tmp_path: Path):
     path = tmp_path / "resolved.toml"
-    path.write_text(dump_resolved(cfg))
+    path.write_text(dump_resolved(cfg), encoding="utf-8", newline="\n")
     again = load_resolved(path)
     assert again == cfg
     assert again.fin.screw.mass_g == cfg.fin.screw.mass_g
@@ -141,7 +141,7 @@ def fin_build(tmp_path_factory) -> Path:
 
 @pytest.mark.slow
 def test_build_exports_fin_and_counts_it_in_the_tail(fin_build: Path):
-    report = json.loads((fin_build / "report.json").read_text())
+    report = json.loads((fin_build / "report.json").read_text(encoding="utf-8"))
     fin = report["geometry"]["fin"]
     assert (fin_build / "model" / "fin.stl").is_file()
     assert fin["files"]["stl"]["path"] == "model/fin.stl" and fin["files"]["stl"]["watertight"]
@@ -154,7 +154,7 @@ def test_build_exports_fin_and_counts_it_in_the_tail(fin_build: Path):
     assert tail["mass_g"] > fin["mass_g"] + 0.15
     scaling = report["balance"]["scaling"]
     assert scaling["volume_terms_cm3"]["const"] > 0
-    md = (fin_build / "report.md").read_text()
+    md = (fin_build / "report.md").read_text(encoding="utf-8")
     assert "## Tail fin" in md and "M2 × 6 mm" in md
     ids = {v["rule"] for v in report["dfm"]["violations"]}
     assert not ids & {"fin.slot_walls", "fin.screw_clearance"}
@@ -194,11 +194,13 @@ def test_print_fab_slices_the_fin_in_tpu_flat(fin_build: Path, tmp_path: Path, m
     assert fin.gcode == "fab/print/fin.gcode" and fin.material == "TPU" and fin.tool == "T3"
     assert fin.orient["orientation"] == "flat" and fin.pause is None
     assert fin.orient["height_mm"] == pytest.approx(2.0, abs=0.05)  # lying on its side
-    log = (fin_build / "fab" / "print" / "fin.slice.log").read_text()
+    log = (fin_build / "fab" / "print" / "fin.slice.log").read_text(encoding="utf-8")
     assert "--load-filament-ids 4" in log and "--enable-support=0" in log
     assert "filament-TPU.json" in log
     tpu = json.loads(
-        (REPO / "spec/machines/snapmaker_u1/profiles/orca/filament-TPU.json").read_text()
+        (REPO / "spec/machines/snapmaker_u1/profiles/orca/filament-TPU.json").read_text(
+            encoding="utf-8"
+        )
     )
     assert tpu["name"] == "Generic TPU @U1 0.4 nozzle" and tpu["filament_type"] == ["TPU"]
     with pytest.raises(job.PrintJobError, match="cannot print"):

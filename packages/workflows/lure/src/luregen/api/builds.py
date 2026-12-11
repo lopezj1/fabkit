@@ -19,6 +19,7 @@ from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
+from fabcore.report.build_dir import follow_latest, latest_target
 from luregen.api.models import (
     BuildComparison,
     BuildFile,
@@ -102,7 +103,11 @@ def _files(build: Path) -> list[BuildFile]:
 def _subdirs(folder: Path) -> list[Path]:
     if not folder.is_dir():
         return []
-    return sorted(p for p in folder.iterdir() if p.is_dir() and not p.is_symlink() and _visible(p))
+    return sorted(
+        p
+        for p in folder.iterdir()
+        if p.is_dir() and not p.is_symlink() and not p.is_junction() and _visible(p)
+    )
 
 
 def _gzipped(source: Path) -> Path:
@@ -132,8 +137,8 @@ def builds_router(root: Path) -> APIRouter:
     builds = root / "builds"
 
     def build_dir(family: str, variant: str, stamp: str) -> Path:
-        """A build folder; `stamp` may be `latest`. Symlinks must stay inside builds/."""
-        path = inside(builds, builds / family / variant / stamp)
+        """A build folder; `stamp` may be `latest`. Links must stay inside builds/."""
+        path = inside(builds, follow_latest(builds / family / variant / stamp))
         if not (path.is_dir() and _visible(path)):
             raise HTTPException(404, f"no build {family}/{variant}/{stamp}")
         return path
@@ -169,8 +174,8 @@ def builds_router(root: Path) -> APIRouter:
             for var in _subdirs(fam):
                 if variant and var.name != variant:
                     continue
-                latest = var / "latest"
-                latest_name = latest.resolve().name if latest.is_symlink() else None
+                target = latest_target(var)
+                latest_name = target.name if target else None
                 for build in _subdirs(var):
                     out.append(_summary(root, build, build.name == latest_name))
         return sorted(out, key=lambda b: (b.stamp, b.family, b.variant), reverse=True)
@@ -297,8 +302,8 @@ def builds_router(root: Path) -> APIRouter:
 
 
 def _summary_of(root: Path, build: Path) -> BuildSummary:
-    latest = build.parent / "latest"
-    latest_name = latest.resolve().name if latest.is_symlink() else None
+    target = latest_target(build.parent)
+    latest_name = target.name if target else None
     return _summary(root, build, build.name == latest_name)
 
 
@@ -308,7 +313,7 @@ def _summary(
     family, variant = build.parent.parent.name, build.parent.name
     report: dict[str, Any] = {}
     with contextlib.suppress(OSError, ValueError):
-        report = json.loads((build / "report.json").read_text())
+        report = json.loads((build / "report.json").read_text(encoding="utf-8"))
     if not isinstance(report, dict):
         report = {}
     git = report.get("git") if isinstance(report.get("git"), dict) else {}
@@ -513,7 +518,7 @@ def _flatten(node: Any, prefix: str = "") -> dict[str, Any]:
 
 def _load_toml(path: Path) -> dict[str, Any]:
     try:
-        return tomllib.loads(path.read_text())
+        return tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 

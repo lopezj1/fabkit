@@ -1,0 +1,27 @@
+# Text files are stored and checked out with LF on every OS, whatever core.autocrlf says:
+# the golden G-code and binary-format tests compare bytes (#148).
+* text=auto eol=lf
+
+# Binary: never touch line endings, never diff as text.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.stl binary
+*.3mf binary
+*.step binary
+*.stp binary
+*.zip binary
+*.gz binary
+*.bin binary
+*.woff binary
+*.woff2 binary
+
+# Vendor samples keep the exact bytes their tool wrote (Fusion 360 writes CRLF).
+spec/machines/*/reference/** -text
+tests/unit/fixtures/*.nc -text
+tests/unit/fixtures/*.gcode -text
+kb/processes/*/fusion/*.json -text

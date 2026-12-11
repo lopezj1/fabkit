@@ -179,7 +179,7 @@ def chipload_status(
 
 
 def load_feeds(path: Path) -> FeedsTable:
-    return FeedsTable.model_validate(tomllib.loads(path.read_text()))
+    return FeedsTable.model_validate(tomllib.loads(path.read_text(encoding="utf-8")))
 
 
 def calculate(

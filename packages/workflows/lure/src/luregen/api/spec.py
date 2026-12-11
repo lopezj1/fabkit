@@ -203,7 +203,7 @@ def spec_router(root: Path) -> APIRouter:
                 toml = folder / "machine.toml"
                 if not toml.is_file():
                     continue
-                data = tomllib.loads(toml.read_text())
+                data = tomllib.loads(toml.read_text(encoding="utf-8"))
                 out.append(
                     MachineSummary(
                         id=toml.parent.name,
@@ -322,7 +322,7 @@ def _write_checked(
     fd, tmp_name = tempfile.mkstemp(prefix=f".{path.stem}.", suffix=".toml", dir=path.parent)
     tmp = Path(tmp_name)
     try:
-        with os.fdopen(fd, "w") as fh:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
         if _reload(tmp) != expected:
             raise HTTPException(422, [{"path": [], "message": _UNEXPRESSIBLE}])
@@ -337,7 +337,13 @@ def _write_checked(
 def _git_changes(root: Path) -> list[SpecChange] | None:
     def git(*args: str) -> str:
         return subprocess.run(
-            ["git", *args], cwd=root, capture_output=True, text=True, check=True, timeout=10
+            ["git", *args],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+            timeout=10,
         ).stdout
 
     try:

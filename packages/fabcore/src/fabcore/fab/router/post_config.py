@@ -211,7 +211,7 @@ class ToolLibrary(Strict):
 
 
 def _load(path: Path) -> dict:
-    return tomllib.loads(path.read_text())
+    return tomllib.loads(path.read_text(encoding="utf-8"))
 
 
 def load_post(path: Path) -> PostConfig:

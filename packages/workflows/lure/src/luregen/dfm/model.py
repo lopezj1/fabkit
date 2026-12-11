@@ -46,7 +46,7 @@ class DfmModel:
 
     @classmethod
     def from_build_dir(cls, build_dir: Path) -> DfmModel:
-        report = json.loads((build_dir / "report.json").read_text())
+        report = json.loads((build_dir / "report.json").read_text(encoding="utf-8"))
         if not report.get("geometry"):
             raise FileNotFoundError(f"{build_dir}: report.json has no geometry block (not built)")
         return cls.load(build_dir / "model", report["geometry"], report.get("envelope"))

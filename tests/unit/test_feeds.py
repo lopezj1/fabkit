@@ -103,7 +103,7 @@ def test_owner_presets(table):
 
 
 def test_source_cited():
-    text = (ROUTER / "feeds.toml").read_text()
+    text = (ROUTER / "feeds.toml").read_text(encoding="utf-8")
     assert "lopezj1/cnc-feeds-speeds-calculator" in text
     assert "A to Z" in text
 

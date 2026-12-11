@@ -373,7 +373,7 @@ def extends_chain(variant: Path) -> list[Path]:
     current: Path | None = variant.resolve()
     while current is not None and current not in chain and current.is_file():
         chain.append(current)
-        parent = tomllib.loads(current.read_text()).get("extends")
+        parent = tomllib.loads(current.read_text(encoding="utf-8")).get("extends")
         current = (current.parent / parent).resolve() if parent else None
     return chain
 
@@ -402,5 +402,5 @@ def provenance(chain: list[Path]) -> dict[str, int]:
                     mark(item, f"{pointer}/{i}", layer)
 
     for layer in reversed(range(len(chain))):
-        mark(tomllib.loads(chain[layer].read_text()), "", layer)
+        mark(tomllib.loads(chain[layer].read_text(encoding="utf-8")), "", layer)
     return out

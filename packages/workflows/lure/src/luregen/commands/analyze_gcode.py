@@ -21,7 +21,7 @@ def register(app: typer.Typer) -> None:
         current_path = _current_post(spec, machine)
         if current_path is not None:
             current = load_post(current_path)
-        result = analyze(gcode.read_text(errors="replace"))
+        result = analyze(gcode.read_text(errors="replace", encoding="utf-8"))
         proposed = propose(result, current)
         typer.echo(f"# Inferred from {gcode.name}\n{summary(result)}\n")
         typer.echo("# Proposed post.toml\n" + to_toml(proposed))
@@ -29,7 +29,7 @@ def register(app: typer.Typer) -> None:
             d = diff(current, proposed)
             typer.echo(f"# Diff against {current_path}\n" + (d or "(no changes)\n"))
         if out is not None:
-            out.write_text(to_toml(proposed))
+            out.write_text(to_toml(proposed), encoding="utf-8", newline="\n")
             typer.echo(f"wrote {out}")
 
 

@@ -157,7 +157,11 @@ def add_thumbnails(
     gcode: Path, oriented: OrientedSection, sizes: list[tuple[int, int]], color: str
 ) -> list[str]:
     thumbs = th.render_thumbnails(oriented.mesh, sizes, color)
-    gcode.write_text(th.inject_thumbnails(gcode.read_text(), thumbs))
+    gcode.write_text(
+        th.inject_thumbnails(gcode.read_text(encoding="utf-8"), thumbs),
+        encoding="utf-8",
+        newline="\n",
+    )
     return [f"{t.width}x{t.height}/PNG" for t in thumbs]
 
 
@@ -216,7 +220,7 @@ def run(
 ) -> PrintResult:
     build = Path(build)
     cfg: LureConfig = load_resolved(build / "resolved.toml")
-    report = json.loads((build / "report.json").read_text())
+    report = json.loads((build / "report.json").read_text(encoding="utf-8"))
     if report.get("status") == "config_only" or not report.get("sections"):
         raise PrintJobError(f"{build} has no model (status {report.get('status')!r})")
     names = printable_parts(cfg, report, parts)
@@ -232,7 +236,7 @@ def run(
     plans = {name: plan_job(cfg, machine, roundover, app.key, part=name) for name in names}
     plan = plans[names[0]]
     warnings = list(dict.fromkeys(w for p in plans.values() for w in p.warnings))
-    profile = json.loads(machine.profile_paths(app.key)["machine"].read_text())
+    profile = json.loads(machine.profile_paths(app.key)["machine"].read_text(encoding="utf-8"))
     center = bed_center(profile)
     sizes = th.parse_sizes(profile.get("thumbnails"))
 
@@ -311,8 +315,10 @@ def run(
         "sections": {r.name: r.as_dict() for r in results},
         "warnings": warnings,
     }
-    (out / "print.json").write_text(json.dumps(payload, indent=2, default=str) + "\n")
-    (out / "print.md").write_text(render_md(payload))
+    (out / "print.json").write_text(
+        json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8", newline="\n"
+    )
+    (out / "print.md").write_text(render_md(payload), encoding="utf-8", newline="\n")
     return PrintResult(out, results, summary, warnings)
 
 

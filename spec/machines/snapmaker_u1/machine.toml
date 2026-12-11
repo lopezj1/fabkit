@@ -3,13 +3,15 @@ name = "Snapmaker U1"
 type = "printer"
 # Slicer app used by `lure fab --format print`; the other app is the fallback.
 app = "orca"
-# Downloaded AppImages and their extracted trees live here, one folder per app and version.
+# Downloaded AppImages / Windows portable zips and their extracted trees live here, one folder
+# per app and version (on Windows `~` is the user profile: %USERPROFILE%\.cache\luregen\slicers).
 cache_dir = "~/.cache/luregen/slicers"
 # Inserted by the ballast-insert pause (gcode_post). The stock machine profile uses M600 too.
 pause_command = "M600"
 
 # Where the slicer runs. "auto" uses the host when its glibc is at least the app's
 # `min_glibc`, else the container image (build it from tools/orca-runtime/Dockerfile).
+# Windows always runs the native build on the host; "docker" is refused there.
 [runtime]
 mode = "auto"  # auto | host | docker
 docker_image = "luregen/orca-runtime:24.04"
@@ -24,6 +26,13 @@ tag = "v2.5.1"
 binary = "orca-slicer"
 min_glibc = "2.38"  # Ubuntu 24.04 build
 appimage_url = "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.1/OrcaSlicer_Linux_AppImage_Ubuntu2404_V2.5.1.AppImage"
+# Windows x64 portable build (#148), unzipped into the cache; asset names from `gh release view`.
+windows_zip_url = "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v2.5.1/OrcaSlicer_Windows_V2.5.1_x64_portable.zip"
+windows_exe = "orca-slicer.exe"
+# The Windows 2.5.1 CLI segfaults (0xC0000005) whenever a filament is loaded with a machine
+# that sets `printer_extruder_id` (#148). Dropped at slice time on Windows only; it then
+# defaults to 1,1,1,1, and a single-filament slice is otherwise line-identical.
+windows_drop_keys = ["printer_extruder_id"]
 
 [apps.orca.profiles]
 vendor = "Snapmaker"
@@ -46,6 +55,8 @@ tag = "v2.4.1"
 binary = "snapmaker-orca"
 min_glibc = "2.38"
 appimage_url = "https://github.com/Snapmaker/OrcaSlicer/releases/download/v2.4.1/Snapmaker_Orca_Linux_AppImage_Ubuntu2404_V2.4.1.AppImage"
+windows_zip_url = "https://github.com/Snapmaker/OrcaSlicer/releases/download/v2.4.1/Snapmaker_Orca_Windows_V2.4.1_portable.zip"
+windows_exe = "snapmaker-orca.exe"
 # Its CLI segfaults while loading a process that sets `wipe_tower_filament` (fork issue 689).
 drop_keys = ["wipe_tower_filament"]
 

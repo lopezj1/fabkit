@@ -107,13 +107,13 @@ class StationTable:
         ]
         rows = np.column_stack([getattr(self, c) for c in COLUMNS])
         lines += [",".join(f"{v:.3f}" for v in row) for row in rows]
-        path.write_text("\n".join(lines) + "\n")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     @classmethod
     def load_csv(cls, path: Path) -> "StationTable":
         header: dict[str, str] = {}
         data_lines: list[str] = []
-        for line in path.read_text().splitlines():
+        for line in path.read_text(encoding="utf-8").splitlines():
             if line.startswith("#"):
                 key, _, value = line[1:].strip().partition(":")
                 header[key.strip()] = value.strip()

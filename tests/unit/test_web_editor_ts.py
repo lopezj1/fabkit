@@ -18,7 +18,9 @@ TESTS = [REPO / "web" / "tests" / "paths.test.ts", REPO / "web" / "tests" / "par
 def _node() -> str | None:
     node = shutil.which("node") or str(Path.home() / ".local" / "bin" / "node")
     try:
-        out = subprocess.run([node, "--version"], capture_output=True, text=True, check=True)
+        out = subprocess.run(
+            [node, "--version"], capture_output=True, text=True, encoding="utf-8", check=True
+        )
     except (OSError, subprocess.CalledProcessError):
         return None
     major, minor = (int(x) for x in re.findall(r"\d+", out.stdout)[:2])
@@ -31,6 +33,10 @@ pytestmark = pytest.mark.skipif(NODE is None, reason="needs Node >= 22.6 (type s
 
 def test_editor_helpers():
     out = subprocess.run(
-        [NODE, "--test", *map(str, TESTS)], capture_output=True, text=True, cwd=REPO / "web"
+        [NODE, "--test", *map(str, TESTS)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=REPO / "web",
     )
     assert out.returncode == 0, out.stdout + out.stderr

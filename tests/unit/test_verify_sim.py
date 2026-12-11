@@ -12,7 +12,7 @@ from router_jobs import GOLDEN, JOBS, pocket_moves, shapeoko
 
 
 def _clean() -> str:
-    return (GOLDEN / "two_tool.nc").read_text()
+    return (GOLDEN / "two_tool.nc").read_text(encoding="utf-8")
 
 
 def _inject(text: str, after: str, new: str) -> str:
@@ -24,7 +24,7 @@ def _inject(text: str, after: str, new: str) -> str:
 @pytest.mark.parametrize("name", sorted(JOBS))
 def test_goldens_pass(name: str):
     post, machine, _ = shapeoko()
-    report = verify((GOLDEN / f"{name}.nc").read_text(), post, machine)
+    report = verify((GOLDEN / f"{name}.nc").read_text(encoding="utf-8"), post, machine)
     assert report.ok, report.summary()
     assert report.stock == ((0, 0, -19.05), (120, 60, 0))
     assert report.runtime_s > 0

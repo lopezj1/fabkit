@@ -1,6 +1,7 @@
 import json
 import os
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -12,6 +13,8 @@ pytest.importorskip("fastapi", reason="needs the `web` dependency group")
 from fastapi.testclient import TestClient  # noqa: E402
 from pydantic import ValidationError  # noqa: E402
 
+from fabcore.report.build_dir import link_latest  # noqa: E402
+from links import link_file  # noqa: E402
 from luregen.api.app import create_app  # noqa: E402
 from luregen.api.jobs import (  # noqa: E402
     JOBS_DIR,
@@ -23,6 +26,7 @@ from luregen.api.jobs import (  # noqa: E402
 )
 
 REPO = Path(__file__).resolve().parents[2]
+WINDOWS = sys.platform == "win32"
 
 # Fake jobs: a `build` request for spec/<name>.toml runs SCRIPTS[name] with `python -c`.
 _PRE = "import json, os, signal, sys, time\n"
@@ -34,7 +38,8 @@ SCRIPTS = {
     + "print('@@progress {bad json', file=sys.stderr, flush=True)\n"
     + "print('@@result ' + json.dumps({'build_dir': 'builds/x'}), file=sys.stderr)\n",
     "fail": _PRE + "print('config error: nope', file=sys.stderr)\nsys.exit(3)\n",
-    "segv": _PRE + "os.kill(os.getpid(), signal.SIGSEGV)\n",
+    # A real access violation: SIGSEGV on POSIX, exit code 0xC0000005 on Windows.
+    "segv": _PRE + "import faulthandler\nfaulthandler._read_null()\n",
     "sleep": _PRE + _P.format("{'stage': 'wait'}") + "time.sleep(60)\n",
     "stubborn": _PRE
     + "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
@@ -53,7 +58,7 @@ def root(tmp_path: Path) -> Path:
     root = tmp_path / "root"
     (root / "spec").mkdir(parents=True)
     for name in SCRIPTS:
-        (root / "spec" / f"{name}.toml").write_text("")
+        (root / "spec" / f"{name}.toml").write_text("", encoding="utf-8", newline="\n")
     return root
 
 
@@ -127,9 +132,9 @@ def test_success_events_and_result(root: Path):
     assert "pid" not in job
 
     folder = root / JOBS_DIR
-    state = json.loads((folder / f"{job_id}.json").read_text())
+    state = json.loads((folder / f"{job_id}.json").read_text(encoding="utf-8"))
     assert state["status"] == "succeeded" and state["result"] == {"build_dir": "builds/x"}
-    log = (folder / f"{job_id}.log").read_text()
+    log = (folder / f"{job_id}.log").read_text(encoding="utf-8")
     assert "hello\n" in log and '@@result {"build_dir": "builds/x"}' in log
 
 
@@ -175,16 +180,29 @@ def test_segfault_is_isolated(root: Path):
         assert client.get("/api/health").status_code == 200
         after = wait(client, submit(client, "ok"))
     assert job["status"] == "failed"
-    assert job["returncode"] == -11
-    assert job["error"].startswith("killed by signal SIGSEGV")
+    if WINDOWS:
+        assert job["returncode"] == 0xC0000005
+        assert job["error"].startswith("crashed (0xC0000005 access violation)")
+    else:
+        assert job["returncode"] == -11
+        assert job["error"].startswith("killed by signal SIGSEGV")
     assert after["status"] == "succeeded"
 
 
 def _state(root: Path, job_id: str) -> dict:
-    return json.loads((root / JOBS_DIR / f"{job_id}.json").read_text())
+    return json.loads((root / JOBS_DIR / f"{job_id}.json").read_text(encoding="utf-8"))
 
 
 def _gone(pid: int) -> bool:
+    if WINDOWS:  # os.kill(pid, 0) would terminate it there
+        out = subprocess.run(
+            ["tasklist", "/FI", f"PID eq {pid}", "/NH"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        ).stdout
+        return str(pid) not in out
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -206,8 +224,11 @@ def test_cancel_running(root: Path, name: str):
         job = res.json()
         assert time.monotonic() - t0 < 5
         assert job["status"] == "cancelled"
-        signal_name = "SIGTERM" if name == "sleep" else "SIGKILL"  # stubborn ignores TERM
-        assert job["error"] == f"cancelled (killed by signal {signal_name})"
+        if WINDOWS:  # no signals: taskkill /T /F ends the tree with exit code 1
+            assert job["error"] == "cancelled (exit code 1)"
+        else:
+            signal_name = "SIGTERM" if name == "sleep" else "SIGKILL"  # stubborn ignores TERM
+            assert job["error"] == f"cancelled (killed by signal {signal_name})"
         assert _gone(pid)
         assert client.delete(f"/api/jobs/{job_id}").status_code == 409
 
@@ -244,8 +265,8 @@ def test_restart_recovery(root: Path):
     for job_id, status in [(running, "running"), (queued, "queued")]:
         state = _state(root, job_id)
         state["status"] = status
-        (folder / f"{job_id}.json").write_text(json.dumps(state))
-    (folder / "garbage.json").write_text("{not json")
+        (folder / f"{job_id}.json").write_text(json.dumps(state), encoding="utf-8", newline="\n")
+    (folder / "garbage.json").write_text("{not json", encoding="utf-8", newline="\n")
 
     with TestClient(make_app(root)) as client:
         jobs = client.get("/api/jobs").json()
@@ -266,9 +287,9 @@ def test_restart_recovery(root: Path):
 
 def test_api_errors(root: Path, tmp_path: Path):
     outside = tmp_path / "outside.toml"
-    outside.write_text("")
-    (root / "spec" / "link.toml").symlink_to(outside)
-    (root / "spec" / "notes.txt").write_text("")
+    outside.write_text("", encoding="utf-8", newline="\n")
+    linked = link_file(root / "spec" / "link.toml", outside, skip=False)
+    (root / "spec" / "notes.txt").write_text("", encoding="utf-8", newline="\n")
     (root / "builds" / "glide" / "v" / "b1").mkdir(parents=True)
 
     def post(body):
@@ -278,7 +299,8 @@ def test_api_errors(root: Path, tmp_path: Path):
         return post({"op": "build", "args": {"variant": variant}, "overrides": list(overrides)})
 
     with TestClient(make_app(root)) as client:
-        for variant in ["../outside.toml", str(outside), "spec/link.toml", "spec/nope.toml"]:
+        escapes = ["../outside.toml", str(outside), "spec/nope.toml"]
+        for variant in escapes + (["spec/link.toml"] if linked else []):
             res = build(variant)
             assert res.status_code == 422, variant
             assert "variant" in res.json()["detail"]
@@ -311,9 +333,9 @@ def test_api_errors(root: Path, tmp_path: Path):
 
 def test_cli_args(root: Path):
     (root / "builds" / "glide" / "v" / "b1").mkdir(parents=True)
-    (root / "builds" / "glide" / "v" / "latest").symlink_to("b1")
+    link_latest(root / "builds" / "glide" / "v", "b1")
     (root / "uploads").mkdir()
-    (root / "uploads" / "side.jpg").write_text("")
+    (root / "uploads" / "side.jpg").write_text("", encoding="utf-8", newline="\n")
 
     req = BuildJob(op="build", args={"variant": "./spec/ok.toml"}, overrides=["size.length_mm=150"])
     assert cli_args(root, req) == ["build", "spec/ok.toml", "--set", "size.length_mm=150"]

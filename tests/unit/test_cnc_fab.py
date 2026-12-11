@@ -40,7 +40,7 @@ def cnc_build(tmp_path_factory) -> Path:
 
 @pytest.mark.slow
 def test_cnc_build_has_glue_face_ballast_pocket(cnc_build):
-    report = json.loads((cnc_build / "report.json").read_text())
+    report = json.loads((cnc_build / "report.json").read_text(encoding="utf-8"))
     ballast = report["geometry"]["ballast"]
     pocket = ballast["glue_face_pocket"]
     assert pocket["volume_cm3"] == pytest.approx(ballast["volume_cm3"], rel=2e-3)
@@ -63,11 +63,11 @@ def test_fab_cnc_writes_verified_files_per_tool(cnc_build):
     ]
     post, machine, _ = shapeoko()
     for name in names:
-        text = (out / name).read_text()
+        text = (out / name).read_text(encoding="utf-8")
         assert len(re.findall(r"^M6T\d+$", text, re.M)) == 1
         assert not re.search(r"G8[0-3]\D|G10|G92|G19", text)
         assert verify(text, post, machine, below_stock_mm=3.1).ok
-    summary = json.loads((out / "cnc.json").read_text())
+    summary = json.loads((out / "cnc.json").read_text(encoding="utf-8"))
     assert summary["ok"] and summary["split_by_tool"]
     assert {h["section"] + h["side"] for h in summary["halves"]} == {
         "headright",
@@ -82,7 +82,7 @@ def test_fab_cnc_writes_verified_files_per_tool(cnc_build):
         "tail_left.stl",
         "tail_right.stl",
     ]
-    sheet = (out / "setup.md").read_text()
+    sheet = (out / "setup.md").read_text(encoding="utf-8")
     assert "setup1_01_flat_3.175.nc" in sheet and "Chipload" in sheet
     assert "## Simulation" in sheet and "After glue-up" in sheet and "Ballast" in sheet
     # the outer face is roughed and finished; the sim finds no gouge into the halves
@@ -106,7 +106,7 @@ def test_fab_cnc_rejects_a_print_build(tmp_path):
 
 @pytest.mark.slow
 def test_cnc_sample_passes_dfm_and_check(cnc_build):
-    report = json.loads((cnc_build / "report.json").read_text())
+    report = json.loads((cnc_build / "report.json").read_text(encoding="utf-8"))
     assert report["status"] == "built"
     assert report["dfm"]["status"] == "pass", report["dfm"]["violations"]
     assert "cnc.no_undercuts" in report["dfm"]["checked"]
@@ -121,7 +121,7 @@ def test_dfm_error_fails_the_build(tmp_path):
     res = invoke("build", str(SAMPLE), "--out-root", str(tmp_path), *sets)
     assert res.exit_code == 1
     build = (tmp_path / "glide" / "striper_175_petg" / "latest").resolve()
-    report = json.loads((build / "report.json").read_text())
+    report = json.loads((build / "report.json").read_text(encoding="utf-8"))
     assert report["status"] == "dfm_failed"
     assert [v["rule"] for v in report["dfm"]["violations"]] == ["cnc.pocket_depth"]
-    assert "## DFM" in (build / "report.md").read_text()
+    assert "## DFM" in (build / "report.md").read_text(encoding="utf-8")

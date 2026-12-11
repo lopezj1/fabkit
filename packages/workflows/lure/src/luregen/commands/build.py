@@ -170,7 +170,7 @@ def build_lure(cfg: "LureConfig", table: "StationTable", build_dir: Path) -> dic
     family = get_family(cfg.family)
     outcome = balance_build(cfg, table, env, family, stage_emit)
     cfg, built = outcome.cfg, outcome.built
-    (build_dir / "resolved.toml").write_text(dump_resolved(cfg))
+    (build_dir / "resolved.toml").write_text(dump_resolved(cfg), encoding="utf-8", newline="\n")
 
     stage_emit("massprops", 0.0, "mass properties at the hardware band ends")
     props = band_props(built.mass_inputs)
@@ -311,7 +311,9 @@ def register(app: typer.Typer) -> None:
 def json_warnings(build_dir: Path) -> list[str]:
     import json
 
-    return list(json.loads((build_dir / "report.json").read_text()).get("warnings", []))
+    return list(
+        json.loads((build_dir / "report.json").read_text(encoding="utf-8")).get("warnings", [])
+    )
 
 
 def echo_summary(report: dict) -> None:
