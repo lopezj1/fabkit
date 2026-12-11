@@ -26,7 +26,7 @@ def create_build_dir(cfg: LureConfig, out_root: Path, now: datetime | None = Non
     build = variant_dir / stamp
     build.mkdir(parents=True, exist_ok=False)
 
-    (build / "resolved.toml").write_text(dump_resolved(cfg))
+    (build / "resolved.toml").write_text(dump_resolved(cfg), encoding="utf-8", newline="\n")
     report = {
         "schema_version": REPORT_SCHEMA_VERSION,
         "variant": cfg.name,
@@ -38,8 +38,10 @@ def create_build_dir(cfg: LureConfig, out_root: Path, now: datetime | None = Non
         "sections": {},
         "checks": [],
     }
-    (build / "report.json").write_text(json.dumps(report, indent=2) + "\n")
-    (build / "report.md").write_text(render_report_md(cfg, report))
+    (build / "report.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    (build / "report.md").write_text(render_report_md(cfg, report), encoding="utf-8", newline="\n")
 
     link_latest(variant_dir, stamp)
     return build
@@ -48,10 +50,10 @@ def create_build_dir(cfg: LureConfig, out_root: Path, now: datetime | None = Non
 def update_report(build: Path, cfg: LureConfig, **fields) -> dict:
     """Merge top-level `fields` into report.json and re-render report.md."""
     path = build / "report.json"
-    report = json.loads(path.read_text())
+    report = json.loads(path.read_text(encoding="utf-8"))
     report.update(fields)
-    path.write_text(json.dumps(report, indent=2) + "\n")
-    (build / "report.md").write_text(render_report_md(cfg, report))
+    path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (build / "report.md").write_text(render_report_md(cfg, report), encoding="utf-8", newline="\n")
     return report
 
 

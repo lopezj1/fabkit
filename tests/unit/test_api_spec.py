@@ -129,7 +129,11 @@ def test_get_variant(client, root):
 
 
 def test_get_invalid_variant_reports_errors(client, variant_file):
-    variant_file.write_text(variant_file.read_text().replace("length_mm = 175", "length_mm = 5"))
+    variant_file.write_text(
+        variant_file.read_text(encoding="utf-8").replace("length_mm = 175", "length_mm = 5"),
+        encoding="utf-8",
+        newline="\n",
+    )
     body = _load(client)
     assert body["resolved"] is None
     assert body["errors"][0]["path"] == ["size", "length_mm"]
@@ -271,7 +275,7 @@ def test_noop_save_keeps_file_identical(client, variant_file):
 
 
 def test_save_edits_in_place_and_keeps_comments(client, variant_file):
-    before = variant_file.read_text()
+    before = variant_file.read_text(encoding="utf-8")
     body = _load(client)
     config = body["resolved"]  # full form output: defaults and catalog values included
     config["size"]["length_mm"] = 180.0
@@ -284,16 +288,16 @@ def test_save_edits_in_place_and_keeps_comments(client, variant_file):
     assert out["variant"]["etag"] != body["etag"]
     assert out["variant"]["resolved"]["size"]["length_mm"] == 180
 
-    after = variant_file.read_text()
+    after = variant_file.read_text(encoding="utf-8")
     expected = before.replace("length_mm = 175", "length_mm = 180").replace(
         "x_mm = 55\nz_mm = -22", "x_mm = 55\nz_mm = -21.5"
     )
     assert after == expected  # only those two lines; comments and layout kept
-    assert variant_file.with_name(variant_file.name + ".bak").read_text() == before
+    assert variant_file.with_name(variant_file.name + ".bak").read_text(encoding="utf-8") == before
 
 
 def test_override_then_reset_removes_key(client, variant_file):
-    before = variant_file.read_text()
+    before = variant_file.read_text(encoding="utf-8")
     body = _load(client)
     config = body["resolved"]
     config["joint"]["gap_mm"] = 3.0
@@ -301,7 +305,7 @@ def test_override_then_reset_removes_key(client, variant_file):
     config["report"] = {"show_oz": False}
     res = _save(client, config, body["etag"])
     assert res.status_code == 200, res.text
-    text = variant_file.read_text()
+    text = variant_file.read_text(encoding="utf-8")
     assert "[joint]\ngap_mm = 3\n" in text
     assert "[profile.width_rule]\nvalue = 0.4\n" in text
     assert "[report]\nshow_oz = false\n" in text
@@ -315,7 +319,7 @@ def test_override_then_reset_removes_key(client, variant_file):
     config["report"]["show_oz"] = True
     res = _save(client, config, body["etag"])
     assert res.status_code == 200, res.text
-    assert variant_file.read_text() == before
+    assert variant_file.read_text(encoding="utf-8") == before
 
 
 def test_save_adds_key_at_end_of_table_and_relative_paths(client, root, variant_file):
@@ -325,7 +329,7 @@ def test_save_adds_key_at_end_of_table_and_relative_paths(client, root, variant_
     config["profile"]["preset"] = "uploads/abc.csv"
     res = _save(client, config, body["etag"])
     assert res.status_code == 200, res.text
-    text = variant_file.read_text()
+    text = variant_file.read_text(encoding="utf-8")
     assert 'rigging = "screw_eye"\nmaterial_density = 1.3\n\n# Positions' in text
     assert '[profile]\npreset = "../../../../uploads/abc.csv"\n' in text
     out = res.json()["variant"]
@@ -361,7 +365,7 @@ def test_save_never_touches_extends_or_name(client, variant_file):
     config["size"]["length_mm"] = 190
     res = _save(client, config, body["etag"])
     assert res.status_code == 200, res.text
-    text = variant_file.read_text()
+    text = variant_file.read_text(encoding="utf-8")
     assert 'extends = "../family.toml"\nname = "striper_175_petg"\n' in text
 
 
@@ -388,8 +392,12 @@ def test_spec_status_with_git(root, client, variant_file):
     git("add", "spec")
     git("commit", "-qm", "spec")
     assert client.get("/api/spec/status").json() == {"git": True, "dirty": False, "files": []}
-    variant_file.write_text(variant_file.read_text() + "\n")
-    (root / "spec" / "designs" / "glide" / "variants" / "new.toml").write_text("")
+    variant_file.write_text(
+        variant_file.read_text(encoding="utf-8") + "\n", encoding="utf-8", newline="\n"
+    )
+    (root / "spec" / "designs" / "glide" / "variants" / "new.toml").write_text(
+        "", encoding="utf-8", newline="\n"
+    )
     status = client.get("/api/spec/status").json()
     assert status["dirty"] is True
     assert {f["path"]: f["status"] for f in status["files"]} == {

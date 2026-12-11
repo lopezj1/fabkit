@@ -3,7 +3,6 @@
 import subprocess
 import sys
 
-import fabcore
 import fabcore.fab.router.post
 import luregen.fab.router.post
 
@@ -21,7 +20,7 @@ print(",".join(bad))
 
 def test_fabcore_imports_no_workflow_or_heavy_dependency():
     out = subprocess.run(
-        [sys.executable, "-c", PROBE], capture_output=True, text=True, check=True
+        [sys.executable, "-c", PROBE], capture_output=True, text=True, encoding="utf-8", check=True
     ).stdout.strip()
     assert out == "", f"fabcore imported: {out}"
 

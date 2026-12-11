@@ -46,7 +46,11 @@ GOLDEN = sorted((REPO / "tests" / "golden").glob("*.nc"))
 
 
 def _layer_changes(path: Path) -> int:
-    return sum(1 for line in path.read_text().splitlines() if line.startswith(";LAYER_CHANGE"))
+    return sum(
+        1
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.startswith(";LAYER_CHANGE")
+    )
 
 
 # --- detection ------------------------------------------------------------------------------
@@ -58,14 +62,14 @@ def _layer_changes(path: Path) -> int:
     + [(p, "cnc") for p in GOLDEN],
 )
 def test_detect_kind(path: Path, kind: str):
-    assert detect_kind(path.read_text()[:65536]) == kind
+    assert detect_kind(path.read_text(encoding="utf-8")[:65536]) == kind
 
 
 # --- print ----------------------------------------------------------------------------------
 
 
 def test_multimaterial_layers_features_and_tool_changes():
-    tp = extract_print(MULTI.read_text())
+    tp = extract_print(MULTI.read_text(encoding="utf-8"))
     meta = tp.meta
     assert meta["layer_count"] == meta["source"]["header_layers"] == _layer_changes(MULTI) == 2
     assert [ly["z"] for ly in meta["layers"][1:]] == [5.25, 5.45]
@@ -87,7 +91,7 @@ def test_multimaterial_layers_features_and_tool_changes():
 
 
 def test_layer_offsets_match_layer_array():
-    tp = extract_print(MULTI.read_text())
+    tp = extract_print(MULTI.read_text(encoding="utf-8"))
     offsets = tp.meta["layer_offsets"]
     assert offsets[0] == 0 and offsets[-1] == tp.n_segments
     assert np.all(np.diff(offsets) >= 0)
@@ -96,7 +100,7 @@ def test_layer_offsets_match_layer_array():
 
 
 def test_cube_fixture():
-    tp = extract(CUBE.read_text())
+    tp = extract(CUBE.read_text(encoding="utf-8"))
     assert tp.kind == "print"
     assert tp.meta["layer_count"] == _layer_changes(CUBE)
     assert tp.meta["source"]["generator"] == "OrcaSlicer 2.5.1"
@@ -174,7 +178,7 @@ def test_custom_pause_command_from_config():
 
 
 def test_two_tool_golden():
-    tp = extract_cnc((REPO / "tests" / "golden" / "two_tool.nc").read_text())
+    tp = extract_cnc((REPO / "tests" / "golden" / "two_tool.nc").read_text(encoding="utf-8"))
     meta = tp.meta
     assert [(t["number"], t["diameter"]) for t in meta["tools"]] == [(2, 6.35), (3, 3.17)]
     assert meta["stock"] == {"min": [0, 0, -19.05], "max": [120, 60, 0]}
@@ -195,7 +199,7 @@ def test_two_tool_golden():
 
 @pytest.mark.parametrize("path", [*GOLDEN, FUSION_REF, ROUGH, FINISH], ids=lambda p: p.name)
 def test_cnc_files_encode(path: Path):
-    tp = extract(path.read_text())
+    tp = extract(path.read_text(encoding="utf-8"))
     assert tp.kind == "cnc" and tp.n_segments > 0
     assert tp.meta["source"]["skipped_count"] == 0
     assert np.isfinite(tp.points).all()
@@ -203,7 +207,7 @@ def test_cnc_files_encode(path: Path):
 
 
 def test_fusion_tool_table_and_lengths():
-    tp = extract_cnc(ROUGH.read_text())
+    tp = extract_cnc(ROUGH.read_text(encoding="utf-8"))
     (tool,) = tp.meta["tools"]
     assert tool == {
         "number": 1,
@@ -218,7 +222,7 @@ def test_fusion_tool_table_and_lengths():
 
 def test_cnc_timeline_two_tool_golden():
     """W7 (#68): per-segment job time with M6 and G4 waits, per-axis rapids, spindle rpm."""
-    tp = extract_cnc((REPO / "tests" / "golden" / "two_tool.nc").read_text())
+    tp = extract_cnc((REPO / "tests" / "golden" / "two_tool.nc").read_text(encoding="utf-8"))
     meta, time = tp.meta, tp.time
     assert time is not None and time.shape == (tp.n_segments, 2)
     assert np.all(time[:, 0] <= time[:, 1]) and np.all(np.diff(time[:, 1]) >= 0)
@@ -246,7 +250,11 @@ def test_cnc_timeline_two_tool_golden():
 
 
 def _arc_motions(path: Path) -> list[Motion]:
-    return [e for e in interpret(parse(path.read_text())) if isinstance(e, Motion) and e.is_arc]
+    return [
+        e
+        for e in interpret(parse(path.read_text(encoding="utf-8")))
+        if isinstance(e, Motion) and e.is_arc
+    ]
 
 
 def _assert_within_tolerance(m: Motion, pts: list, tol: float) -> None:
@@ -286,9 +294,11 @@ def test_large_radius_g18_arc_and_cap():
 
 def test_g19_arc_is_tessellated_in_the_toolpath():
     lineno = next(
-        i for i, s in enumerate(ROUGH.read_text().splitlines(), 1) if s.startswith("G19 G2")
+        i
+        for i, s in enumerate(ROUGH.read_text(encoding="utf-8").splitlines(), 1)
+        if s.startswith("G19 G2")
     )
-    tp = extract_cnc(ROUGH.read_text())
+    tp = extract_cnc(ROUGH.read_text(encoding="utf-8"))
     seg = np.flatnonzero(tp.line == lineno)
     assert len(seg) > 2
     xs = tp.points[np.append(seg, seg[-1] + 1), 0]
@@ -309,7 +319,7 @@ def _assert_same(a, b):
 
 @pytest.mark.parametrize("path", [MULTI, CUBE, ROUGH, GOLDEN[0]], ids=lambda p: p.name)
 def test_round_trip(path: Path):
-    tp = extract(path.read_text())
+    tp = extract(path.read_text(encoding="utf-8"))
     data = encode(tp)
     assert data[:4] == MAGIC
     header = read_header(data)
@@ -350,7 +360,7 @@ def test_bad_files_are_rejected():
 
 def test_encode_file_caches_by_mtime(tmp_path: Path):
     src = tmp_path / "part.gcode"
-    src.write_text(MULTI.read_text())
+    src.write_text(MULTI.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
     out = encode_file(src)
     assert out == cache_path(src, "print") == tmp_path / "part.gcode.print.bin"
     first = out.stat().st_mtime_ns
@@ -378,7 +388,7 @@ def test_encode_file_caches_by_mtime(tmp_path: Path):
 
 def test_cli(tmp_path: Path):
     src = tmp_path / "job.nc"
-    src.write_text(ROUGH.read_text())
+    src.write_text(ROUGH.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
     runner = CliRunner()
     result = runner.invoke(make_app(), ["toolpath", str(src), "--stats"])
     assert result.exit_code == 0, result.output

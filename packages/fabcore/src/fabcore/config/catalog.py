@@ -16,14 +16,14 @@ def find_spec_root(start: Path) -> Path:
 
 
 def load_materials(spec_root: Path) -> dict[str, dict[str, Any]]:
-    data = tomllib.loads((spec_root / "materials.toml").read_text())
+    data = tomllib.loads((spec_root / "materials.toml").read_text(encoding="utf-8"))
     return data["materials"]
 
 
 def load_hardware_catalog(spec_root: Path) -> dict[str, dict[str, Any]]:
     catalog: dict[str, dict[str, Any]] = {}
     for file in sorted((spec_root / "hardware").glob("*.toml")):
-        for item_id, item in tomllib.loads(file.read_text()).items():
+        for item_id, item in tomllib.loads(file.read_text(encoding="utf-8")).items():
             if item_id in catalog:
                 raise ConfigError(f"duplicate hardware id {item_id!r} in {file.name}")
             catalog[item_id] = item

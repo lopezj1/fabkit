@@ -51,7 +51,7 @@ def test_machine_slots_and_profiles(u1):
     assert u1.interface_pairs["PETG"] == "PLA"
     assert u1.filament_profile("PETG").name == "filament.json"
     assert u1.filament_profile("PLA").name == "filament-PLA.json"
-    pla = json.loads(u1.filament_profile("PLA").read_text())
+    pla = json.loads(u1.filament_profile("PLA").read_text(encoding="utf-8"))
     assert pla["filament_type"] == ["PLA"] and "inherits" not in pla
     with pytest.raises(MachineConfigError, match="no ASA filament"):
         u1.filament_profile("ASA")
@@ -169,7 +169,7 @@ def test_orient_rejects_open_mesh():
 
 
 def test_bed_center(u1):
-    profile = json.loads(u1.profile_paths()["machine"].read_text())
+    profile = json.loads(u1.profile_paths()["machine"].read_text(encoding="utf-8"))
     assert bed_center(profile) == pytest.approx((135.5, 136.0))
 
 
@@ -212,7 +212,9 @@ def test_per_slot_grams(tmp_path: Path):
     p.write_text(
         "; filament used [mm] = 767.39, 10717.88, 0.00, 0.00\n"
         "; filament used [g] = 2.29, 32.74, 0.00, 0.00\n"
-        "; total filament used [g] = 35.03\n"
+        "; total filament used [g] = 35.03\n",
+        encoding="utf-8",
+        newline="\n",
     )
     s = parse_gcode(p)
     assert s.filament_g_by_slot == [2.29, 32.74, 0.0, 0.0]
@@ -230,7 +232,7 @@ def print_build(tmp_path: Path) -> Path:
     (build / "model").mkdir()
     for name, x0 in (("head", 0), ("tail", 45)):
         hollow_box(lo=(x0, -8, -10), hi=(x0 + 40, 8, 12)).export(build / "model" / f"{name}.stl")
-    report = json.loads((build / "report.json").read_text())
+    report = json.loads((build / "report.json").read_text(encoding="utf-8"))
     report["status"] = "built"
     report["sections"] = {"head": {}, "tail": {}}
     report["geometry"] = {
@@ -239,7 +241,7 @@ def print_build(tmp_path: Path) -> Path:
             "tail": {"cavity_ceiling_z_mm": 6.1},  # print Z 16.1 → layer 81 (Z 16.2)
         }
     }
-    (build / "report.json").write_text(json.dumps(report))
+    (build / "report.json").write_text(json.dumps(report), encoding="utf-8", newline="\n")
     return build
 
 
@@ -259,7 +261,7 @@ def test_job_with_fake_slicer(print_build: Path, fake_slicer: Path, monkeypatch)
     head, tail = res.sections
     assert head.pause["layer"] == 80 and head.pause["layer_z_mm"] == pytest.approx(16.0)
     assert tail.pause["layer"] == 81 and tail.pause["requested_z_mm"] == pytest.approx(16.1)
-    text = (out / "head.gcode").read_text()
+    text = (out / "head.gcode").read_text(encoding="utf-8")
     assert text.count("M600") == 1
     assert text.index("; LUREGEN_PAUSE layer=79") < text.index(";Z:16.0")
     assert set(thumbnails.decode_thumbnails(text)) == {"48x48", "300x300"}
@@ -268,13 +270,13 @@ def test_job_with_fake_slicer(print_build: Path, fake_slicer: Path, monkeypatch)
     assert (st["interface_g"], st["body_g"], st["layers"]) == (0.3, 2.7, 300)
     assert st["time_s"] == 750
     assert head.verify["references"]  # diffed against spec/.../reference/
-    payload = json.loads((out / "print.json").read_text())
+    payload = json.loads((out / "print.json").read_text(encoding="utf-8"))
     assert payload["totals"]["interface_g"] == pytest.approx(0.6)
     assert payload["totals"]["tool_changes"] == 40
     assert payload["plan"]["prime_tower"] is True
-    md = (out / "print.md").read_text()
+    md = (out / "print.md").read_text(encoding="utf-8")
     assert "| head | T1 PETG | 12m 30s |" in md and "T0 PLA" in md
-    log = (out / "head.slice.log").read_text()
+    log = (out / "head.slice.log").read_text(encoding="utf-8")
     assert "--load-filament-ids 2" in log and "--enable-prime-tower=1" in log
     assert "filament-PLA.json" in log and "--support-top-z-distance=0" in log
     assert (out / "head.stl").is_file()
@@ -284,15 +286,19 @@ def test_job_with_fake_slicer(print_build: Path, fake_slicer: Path, monkeypatch)
 
 
 def test_job_rejects_cnc_and_unbuilt(print_build: Path, tmp_path: Path):
-    text = (print_build / "resolved.toml").read_text().replace('method = "print"', 'method = "cnc"')
+    text = (
+        (print_build / "resolved.toml")
+        .read_text(encoding="utf-8")
+        .replace('method = "print"', 'method = "cnc"')
+    )
     cnc = tmp_path / "cnc"
     shutil.copytree(print_build, cnc, symlinks=True)
-    (cnc / "resolved.toml").write_text(text)
+    (cnc / "resolved.toml").write_text(text, encoding="utf-8", newline="\n")
     with pytest.raises(job.PrintJobError, match="cnc build"):
         job.run(cnc, REPO / "spec")
-    report = json.loads((print_build / "report.json").read_text())
+    report = json.loads((print_build / "report.json").read_text(encoding="utf-8"))
     report["status"], report["sections"] = "config_only", {}
-    (print_build / "report.json").write_text(json.dumps(report))
+    (print_build / "report.json").write_text(json.dumps(report), encoding="utf-8", newline="\n")
     with pytest.raises(job.PrintJobError, match="no model"):
         job.run(print_build, REPO / "spec")
 

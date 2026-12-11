@@ -16,7 +16,7 @@ XXL = SPEC / "machines" / "shapeoko3_xxl"
 
 
 def _toml(path: Path) -> dict:
-    return tomllib.loads(path.read_text())
+    return tomllib.loads(path.read_text(encoding="utf-8"))
 
 
 def test_machines_live_in_spec_machines():
@@ -33,11 +33,11 @@ def test_legacy_paths_still_resolve(tmp_path):
     (tmp_path / "printers" / "old_printer").mkdir(parents=True)
     new = tmp_path / "machines" / "new_router"
     new.mkdir(parents=True)
-    (new / "post.toml").write_text("")
-    (new / "machine.toml").write_text("")
+    (new / "post.toml").write_text("", encoding="utf-8", newline="\n")
+    (new / "machine.toml").write_text("", encoding="utf-8", newline="\n")
     both = tmp_path / "machines" / "old_router"  # a name in both places: machines/ wins
     both.mkdir()
-    (both / "post.toml").write_text("")
+    (both / "post.toml").write_text("", encoding="utf-8", newline="\n")
 
     assert machine_dirs(tmp_path, "router") == {
         "new_router": new,

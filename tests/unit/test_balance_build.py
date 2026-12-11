@@ -32,7 +32,7 @@ def solved(tmp_path_factory) -> Path:
 
 @pytest.mark.slow
 def test_sample_converges_with_level_hang_at_both_band_ends(solved):
-    report = json.loads((solved / "report.json").read_text())
+    report = json.loads((solved / "report.json").read_text(encoding="utf-8"))
     sol = report["balance"]["solver"]
     trace = [
         (p["pass"], p["hard_ok"], {k: r["value"] for k, r in p["residuals"].items()})
@@ -54,7 +54,7 @@ def test_sample_converges_with_level_hang_at_both_band_ends(solved):
     assert report["verdict"]["status"] == "pass", report["verdict"]["label"]
     assert [i["id"] for i in report["verdict"]["info"]] == ["head_density"]
     # report.md renders the solver section
-    md = (solved / "report.md").read_text()
+    md = (solved / "report.md").read_text(encoding="utf-8")
     assert "## Balance solver" in md and "### Hardware band ends" in md
     # F5: the solved print sample passes every print DFM rule
     assert report["dfm"]["status"] == "pass", report["dfm"]["violations"]
@@ -65,10 +65,10 @@ def test_sample_converges_with_level_hang_at_both_band_ends(solved):
 def test_resolved_toml_records_the_solution_and_rebuilds_without_solving(solved, tmp_path):
     import tomllib
 
-    resolved = tomllib.loads((solved / "resolved.toml").read_text())
+    resolved = tomllib.loads((solved / "resolved.toml").read_text(encoding="utf-8"))
     assert resolved["solver"]["solved"] is True
     assert "ballast.mass_g" in resolved["solver"]["solved_knobs"]
-    report = json.loads((solved / "report.json").read_text())
+    report = json.loads((solved / "report.json").read_text(encoding="utf-8"))
     knobs = report["balance"]["solver"]["knobs"]
     assert resolved["ballast"]["mass_g"] == pytest.approx(knobs["ballast.mass_g"]["solved"])
     assert resolved["internals"]["trim_fill_g"] > 0
@@ -76,7 +76,7 @@ def test_resolved_toml_records_the_solution_and_rebuilds_without_solving(solved,
 
     res = run_build(solved / "resolved.toml", tmp_path)
     assert res.exit_code == 0, res.output
-    again = json.loads((latest(tmp_path) / "report.json").read_text())
+    again = json.loads((latest(tmp_path) / "report.json").read_text(encoding="utf-8"))
     assert again["balance"]["solver"]["status"] == "skipped"
     assert again["lure"]["mass_g"] == pytest.approx(report["lure"]["mass_g"], abs=1e-3)
     assert again["lure"]["cg_minus_cb_x_mm"] == pytest.approx(

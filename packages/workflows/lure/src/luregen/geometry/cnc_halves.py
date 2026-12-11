@@ -23,7 +23,6 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 import shapely
-import shapely.ops
 from shapely.geometry import Polygon
 from shapely.geometry import box as shp_box
 

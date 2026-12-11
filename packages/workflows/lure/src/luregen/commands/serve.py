@@ -31,7 +31,9 @@ def register(app: typer.Typer) -> None:
 
         api = create_app(root)
         if dump_openapi is not None:
-            dump_openapi.write_text(json.dumps(api.openapi(), indent=2) + "\n")
+            dump_openapi.write_text(
+                json.dumps(api.openapi(), indent=2) + "\n", encoding="utf-8", newline="\n"
+            )
             typer.echo(f"openapi: {dump_openapi}")
             return
         uvicorn.run(api, host=host, port=port)

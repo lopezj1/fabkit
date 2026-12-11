@@ -45,7 +45,9 @@ def test_thumbnails_and_multi_filament(tmp_path: Path):
         "; thumbnail begin 48x48 120\n; abc\n; thumbnail end\n"
         "; thumbnail_JPG begin 300x300 4000\n; thumbnail_JPG end\n"
         "; filament used [g] = 1.5, 0.25\n"
-        "; estimated printing time (normal mode) = 1d 2h 3m 4s\n"
+        "; estimated printing time (normal mode) = 1d 2h 3m 4s\n",
+        encoding="utf-8",
+        newline="\n",
     )
     s = parse_gcode(path)
     assert [(t.width, t.height, t.format) for t in s.thumbnails] == [
@@ -70,7 +72,7 @@ def test_diff_identical_is_clean():
 
 
 def test_diff_reports_changes(tmp_path: Path):
-    text = FIXTURE.read_text()
+    text = FIXTURE.read_text(encoding="utf-8")
     ref = tmp_path / "ref.gcode"
     ref.write_text(
         text.replace("; wall_loops = 4", "; wall_loops = 2")
@@ -81,7 +83,9 @@ def test_diff_reports_changes(tmp_path: Path):
         .replace(
             "; HEADER_BLOCK_START",
             "; thumbnail begin 48x48 10\n; thumbnail end\n; HEADER_BLOCK_START",
-        )
+        ),
+        encoding="utf-8",
+        newline="\n",
     )
     d = diff_gcode(parse_gcode(FIXTURE), parse_gcode(ref))
     assert d.changed == {"wall_loops": ("4", "2")}  # print_settings_id is ignored
@@ -98,7 +102,9 @@ def test_verify_without_and_with_references(tmp_path: Path):
     assert report.diffs == []
     assert "no reference G-code" in report.note
     (tmp_path / "reference").mkdir()
-    (tmp_path / "reference" / "owner.gcode").write_text(FIXTURE.read_text())
+    (tmp_path / "reference" / "owner.gcode").write_text(
+        FIXTURE.read_text(encoding="utf-8"), encoding="utf-8", newline="\n"
+    )
     report = verify_against_references(FIXTURE, tmp_path)
     assert report.note is None
     assert [d.clean for d in report.diffs] == [True]

@@ -137,7 +137,9 @@ def mini_printer(tmp_path: Path) -> Path:
         "[apps.a.profiles]\n"
         'vendor = "V"\nlibrary = "Lib"\nmachine = "Printer X"\nprocess = "0.20 Std @X"\n'
         'filament = "PETG @X"\n'
-        "[overrides]\nenable-prime-tower = false\n"
+        "[overrides]\nenable-prime-tower = false\n",
+        encoding="utf-8",
+        newline="\n",
     )
     return root
 
@@ -193,9 +195,9 @@ def test_sync_profiles_writes_files(profile_tree: Path, mini_printer: Path):
     names = sorted(p.name for p in written)
     assert names == ["filament.json", "machine.json", "process.json", "source.json"]
     out = mini_printer / "profiles" / "a"
-    process = json.loads((out / "process.json").read_text())
+    process = json.loads((out / "process.json").read_text(encoding="utf-8"))
     assert "wipe_tower_filament" not in process
-    source = json.loads((out / "source.json").read_text())
+    source = json.loads((out / "source.json").read_text(encoding="utf-8"))
     assert source["tag"] == "v1.0"
     assert source["chains"]["filament"][-1] == "Lib/filament/base/fil_base.json"
 
@@ -203,16 +205,20 @@ def test_sync_profiles_writes_files(profile_tree: Path, mini_printer: Path):
 def test_sync_profiles_extra_filaments(profile_tree: Path, mini_printer: Path):
     toml = mini_printer / "machine.toml"
     toml.write_text(
-        toml.read_text().replace(
+        toml.read_text(encoding="utf-8").replace(
             "[overrides]", '[apps.a.profiles.filaments]\nPLA = "fil_base"\n[overrides]'
-        )
+        ),
+        encoding="utf-8",
+        newline="\n",
     )
     machine = load_machine(mini_printer)
     written = sync_profiles(machine, fetch=dir_fetcher(profile_tree))
     assert "filament-PLA.json" in {p.name for p in written}
     assert machine.filament_profile("PLA").name == "filament-PLA.json"
     assert machine.filament_profile("PETG").name == "filament.json"
-    source = json.loads((mini_printer / "profiles" / "a" / "source.json").read_text())
+    source = json.loads(
+        (mini_printer / "profiles" / "a" / "source.json").read_text(encoding="utf-8")
+    )
     assert source["chains"]["filament-PLA"] == ["Lib/filament/base/fil_base.json"]
 
 
@@ -239,7 +245,7 @@ def test_u1_machine_toml():
 @pytest.mark.parametrize("app", ["orca", "snapmaker"])
 def test_committed_u1_profiles(app: str):
     paths = load_machine(U1).profile_paths(app)
-    data = {kind: json.loads(path.read_text()) for kind, path in paths.items()}
+    data = {kind: json.loads(path.read_text(encoding="utf-8")) for kind, path in paths.items()}
     for profile in data.values():
         assert "inherits" not in profile
     assert data["process"]["layer_height"] == "0.2"
@@ -268,4 +274,4 @@ def test_github_sync_matches_committed(app: str):
     for material in slicer.profiles.filaments:
         paths[f"filament-{material}"] = machine.filament_profile(material, app)
     for kind, path in paths.items():
-        assert flat[kind].data == json.loads(path.read_text()), kind
+        assert flat[kind].data == json.loads(path.read_text(encoding="utf-8")), kind

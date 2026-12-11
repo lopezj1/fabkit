@@ -12,7 +12,7 @@ FUSION = ROUTER / "reference" / "fusion_sample_excerpt.nc"
 
 
 def test_carbide_style_fixture():
-    a = analyze(CARBIDE.read_text())
+    a = analyze(CARBIDE.read_text(encoding="utf-8"))
     assert a.units == "mm" and a.word_separator == ""
     assert a.decimals["X"] == 3 and a.decimals["F"] == 1 and a.decimals["S"] == 0
     assert not a.trim_zeros and a.arcs == 0
@@ -34,7 +34,7 @@ def test_carbide_style_fixture():
 
 
 def test_fusion_style_reference():
-    a = analyze(FUSION.read_text())
+    a = analyze(FUSION.read_text(encoding="utf-8"))
     assert a.word_separator == " " and a.trim_zeros
     assert a.arcs > 0 and a.arc_planes == ["xy", "zx"] and a.arc_format == "ij"
     assert a.min_arc_radius is not None and 0.3 < a.min_arc_radius < 0.33
@@ -47,7 +47,7 @@ def test_fusion_style_reference():
 
 def test_own_post_output_round_trips_to_current_config():
     current = load_post(ROUTER / "post.toml")
-    proposed = propose(analyze((GOLDEN / "two_tool.nc").read_text()), current)
+    proposed = propose(analyze((GOLDEN / "two_tool.nc").read_text(encoding="utf-8")), current)
     assert proposed.word_separator == current.word_separator
     assert proposed.decimals == current.decimals
     assert proposed.tool_change == ["M05", "G53 G0 Z-5.000", *current.tool_change[2:]]
@@ -64,7 +64,7 @@ def test_path_comments_are_dropped(tmp_path: Path):
 
 def test_diff_lists_changes():
     current = load_post(ROUTER / "post.toml")
-    d = diff(current, propose(analyze(FUSION.read_text()), current))
+    d = diff(current, propose(analyze(FUSION.read_text(encoding="utf-8")), current))
     assert '-word_separator = ""' in d and '+word_separator = " "' in d
 
 

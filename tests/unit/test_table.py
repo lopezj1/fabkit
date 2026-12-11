@@ -65,7 +65,7 @@ def test_scaled_and_properties():
 
 def test_bad_header_rejected(tmp_path: Path):
     p = tmp_path / "bad.csv"
-    p.write_text("x,center_z,v_radius,half_width\n1,0,1,1\n")
+    p.write_text("x,center_z,v_radius,half_width\n1,0,1,1\n", encoding="utf-8", newline="\n")
     with pytest.raises(StationTableError):
         StationTable.load_csv(p)
 

@@ -30,7 +30,7 @@ def test_golden(name: str):
     text = post_program(JOBS[name](lib), post, machine)
     path = GOLDEN / f"{name}.nc"
     if os.environ.get("UPDATE_GOLDEN"):
-        path.write_text(text)
+        path.write_text(text, encoding="utf-8", newline="\n")
     # bytes, not text: line endings and encoding are part of the golden (#139)
     assert text.encode() == path.read_bytes(), (
         f"{path.name} changed; rerun with UPDATE_GOLDEN=1 if intended"
@@ -40,7 +40,7 @@ def test_golden(name: str):
 @pytest.mark.parametrize("name", sorted(JOBS))
 def test_golden_has_no_forbidden_codes_and_short_lines(name: str):
     post, _, _ = shapeoko()
-    text = (GOLDEN / f"{name}.nc").read_text()
+    text = (GOLDEN / f"{name}.nc").read_text(encoding="utf-8")
     for line in parse(text):
         assert len(line.raw) <= post.max_line_length
         for w in line.words:

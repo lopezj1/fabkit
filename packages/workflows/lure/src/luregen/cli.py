@@ -8,6 +8,7 @@ file. Keep heavy imports (build123d, OpenCV, …) inside command functions so `-
 import importlib
 import os
 import pkgutil
+import sys
 from enum import StrEnum
 from types import ModuleType
 
@@ -53,4 +54,9 @@ def make_app() -> typer.Typer:
 
 
 def main() -> None:
+    # Piped stdio uses the locale encoding (cp1252 on Windows), which can't encode "→" or
+    # "°"; the web job runner decodes the child's output as UTF-8 (#148).
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     make_app()()

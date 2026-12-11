@@ -107,11 +107,11 @@ def test_get_upload_serves_files_inside_uploads(client, tmp_path):
     assert res.headers["content-type"] == "image/png"
     nested = tmp_path / "uploads/profiles/abc/profile.csv"
     nested.parent.mkdir(parents=True)
-    nested.write_text("x\n")
+    nested.write_text("x\n", encoding="utf-8", newline="\n")
     res = client.get("/api/uploads/profiles/abc/profile.csv")
     assert res.status_code == 200 and res.text == "x\n"
     assert client.get("/api/uploads/nope.png").status_code == 404
-    (tmp_path / "secret.txt").write_text("no")
+    (tmp_path / "secret.txt").write_text("no", encoding="utf-8", newline="\n")
     for bad in ("../secret.txt", "..%2Fsecret.txt", ".hidden", "a//b"):
         assert client.get(f"/api/uploads/{bad}").status_code in (400, 404)
 

@@ -14,7 +14,7 @@ FIXTURE = Path(__file__).parent / "fixtures" / "orca_2.5.1_cube.gcode"
 
 @pytest.fixture
 def gcode() -> str:
-    return FIXTURE.read_text()
+    return FIXTURE.read_text(encoding="utf-8")
 
 
 def test_find_layers(gcode: str):
@@ -67,8 +67,8 @@ def test_errors(gcode: str):
 
 def test_file_in_place(tmp_path: Path, gcode: str):
     path = tmp_path / "head.gcode"
-    path.write_text(gcode)
+    path.write_text(gcode, encoding="utf-8", newline="\n")
     pauses = insert_pauses_file(path, [0.8])
     assert pauses[0].layer.z == 0.85
-    assert path.read_text().count("\nM600\n") == 1
-    assert path.read_text().endswith("\n")
+    assert path.read_text(encoding="utf-8").count("\nM600\n") == 1
+    assert path.read_text(encoding="utf-8").endswith("\n")

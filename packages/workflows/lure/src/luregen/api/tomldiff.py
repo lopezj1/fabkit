@@ -224,7 +224,7 @@ def rewrite_variant(
     `resolved_of(layered_dict)` validates and resolves a merged config; its results are
     compared to decide which echoed defaults can be dropped (raise or return None if invalid).
     """
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     doc: TOMLDocument = tomlkit.parse(text)
     own_raw = tomllib.loads(text)
     own_abs = absolutize_paths(copy.deepcopy(own_raw), path.parent.resolve())

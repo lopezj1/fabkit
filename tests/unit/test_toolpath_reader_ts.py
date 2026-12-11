@@ -27,7 +27,9 @@ GOLDEN = REPO / "tests" / "golden"
 def _node() -> str | None:
     node = shutil.which("node") or str(Path.home() / ".local" / "bin" / "node")
     try:
-        out = subprocess.run([node, "--version"], capture_output=True, text=True, check=True)
+        out = subprocess.run(
+            [node, "--version"], capture_output=True, text=True, encoding="utf-8", check=True
+        )
     except (OSError, subprocess.CalledProcessError):
         return None
     major, minor = (int(x) for x in re.findall(r"\d+", out.stdout)[:2])
@@ -88,20 +90,23 @@ def test_ts_reader_matches_encoder(tmp_path: Path):
     ]
     copies = [shutil.copy(src, tmp_path / src.name) for src in sources]
     # A pause in the middle of layer 2 (the excerpt has none).
-    lines = (FIXTURES / "orca_u1_multimaterial_excerpt.gcode").read_text().splitlines()
+    lines = (
+        (FIXTURES / "orca_u1_multimaterial_excerpt.gcode").read_text(encoding="utf-8").splitlines()
+    )
     second = [i for i, line in enumerate(lines) if line.startswith(";LAYER_CHANGE")][1]
     lines.insert(second + 40, "M600")
     paused = tmp_path / "paused.gcode"
-    paused.write_text("\n".join(lines) + "\n")
+    paused.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     cases = [_case(encode_file(Path(p))) for p in [*copies, paused]]
     assert cases[-1]["pauses"] == 1
-    (tmp_path / "cases.json").write_text(json.dumps(cases))
+    (tmp_path / "cases.json").write_text(json.dumps(cases), encoding="utf-8", newline="\n")
 
     env = {**os.environ, "LUREGEN_READER_CASES": str(tmp_path / "cases.json")}
     res = subprocess.run(
         [NODE, "--experimental-strip-types", "--no-warnings", "--test", str(TEST)],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         env=env,
         cwd=REPO,
         timeout=120,
@@ -173,12 +178,13 @@ def test_ts_cnc_model(tmp_path: Path):
                 "probes": probes,
             }
         )
-    (tmp_path / "cnc.json").write_text(json.dumps(cases))
+    (tmp_path / "cnc.json").write_text(json.dumps(cases), encoding="utf-8", newline="\n")
     env = {**os.environ, "LUREGEN_CNC_CASES": str(tmp_path / "cnc.json")}
     res = subprocess.run(
         [NODE, "--experimental-strip-types", "--no-warnings", "--test", str(CNC_TEST)],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         env=env,
         cwd=REPO,
         timeout=120,

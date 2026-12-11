@@ -52,7 +52,11 @@ def test_build_emits_stages_and_result_via_python_m(sample_variant: Path, tmp_pa
     cmd = [sys.executable, "-m", "luregen", "--progress", "json", "build", str(sample_variant)]
     cnc = ["--set", "process.method=cnc", "--set", "process.material=basswood"]  # faster
     proc = subprocess.run(
-        [*cmd, *cnc, "--out-root", str(tmp_path)], capture_output=True, text=True, env=env
+        [*cmd, *cnc, "--out-root", str(tmp_path)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        env=env,
     )
     assert proc.returncode == 0, proc.stderr
     events = parse(proc.stderr, "@@progress ")

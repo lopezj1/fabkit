@@ -47,7 +47,7 @@ echo '{"return_code": 0, "error_string": "Success."}' > "$out/result.json"
 def install_fake_slicer(folder: Path, monkeypatch) -> Path:
     """Write the fake and point `LUREGEN_SLICER` at it (host runtime)."""
     fake = folder / "fake-orca"
-    fake.write_text(FAKE_SLICER)
+    fake.write_text(FAKE_SLICER, encoding="utf-8", newline="\n")
     fake.chmod(0o755)
     monkeypatch.setenv("LUREGEN_SLICER", str(fake))
     monkeypatch.setenv("LUREGEN_SLICER_RUNTIME", "host")

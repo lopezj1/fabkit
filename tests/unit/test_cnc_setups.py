@@ -167,7 +167,7 @@ def test_one_file_per_tool(tmp_path, layout, ctx):
     ]
     for f in files:
         assert f.ok, f.issues
-        text = (tmp_path / f.path).read_text()
+        text = (tmp_path / f.path).read_text(encoding="utf-8")
         assert len(re.findall(r"^M6T\d+$", text, re.M)) == 1  # its own BitSetter block
         assert text.startswith("(Design File: test)")
         assert not re.search(r"G8[0-3]\D|G10|G92", text)
@@ -177,7 +177,7 @@ def test_single_program_per_setup(tmp_path, layout, ctx):
     files = _write(tmp_path, layout, ctx, split=False)
     assert [f.path for f in files] == ["setup1.nc", "setup2.nc"]
     assert all(f.ok for f in files)
-    text = (tmp_path / "setup1.nc").read_text()
+    text = (tmp_path / "setup1.nc").read_text(encoding="utf-8")
     assert re.findall(r"^M6T(\d+)$", text, re.M) == ["1", "3"]
 
 
