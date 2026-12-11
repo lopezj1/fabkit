@@ -530,7 +530,7 @@ class CncConfig(Strict):
 class PrintConfig(Strict):
     """Print fab (`lure fab --format print`): filament slots, supports, pause (#35, #51).
 
-    Slots are the tools of spec/printers/<machine>/machine.toml `[[filaments]]`.
+    Slots are the tools of spec/machines/<machine>/machine.toml `[[filaments]]`.
     """
 
     body_slot: int | None = Field(

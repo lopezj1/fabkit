@@ -24,7 +24,7 @@ from luregen.report.build_dir import create_build_dir
 from print_jobs import install_fake_slicer
 
 REPO = Path(__file__).resolve().parents[2]
-U1 = REPO / "spec" / "printers" / "snapmaker_u1"
+U1 = REPO / "spec" / "machines" / "snapmaker_u1"
 SAMPLE = REPO / "spec" / "designs" / "glide" / "variants" / "striper_175_petg.toml"
 
 

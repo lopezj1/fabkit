@@ -1,0 +1,98 @@
+[
+ {
+  "file": "MINI3_01_bores_T1_274Z",
+  "setup": "MINI",
+  "tool": "1/8in 1FL ZrN 274Z",
+  "stickout_set": 0.75,
+  "stickout_min_needed": 0.43,
+  "zmin": -0.38,
+  "zmax": 0.5906,
+  "feed_len_in": 125.8,
+  "rapid_len_in": 4.2,
+  "t_feed_min": 11.6,
+  "t_rapid_min": 0.02,
+  "t_est_min": 13.4,
+  "collisions": {},
+  "g0_below_stock_top": 0,
+  "cut_x_range": [
+   2.678,
+   4.195
+  ],
+  "cut_y_range": [
+   1.755,
+   2.795
+  ]
+ },
+ {
+  "file": "MINI3_02_face_T2_278Z",
+  "setup": "MINI",
+  "tool": "1/4in 1FL ZrN 278Z",
+  "stickout_set": 1.0,
+  "stickout_min_needed": 0.065,
+  "zmin": -0.015,
+  "zmax": 0.5906,
+  "feed_len_in": 621.8,
+  "rapid_len_in": 9.2,
+  "t_feed_min": 28.03,
+  "t_rapid_min": 0.05,
+  "t_est_min": 32.3,
+  "collisions": {},
+  "g0_below_stock_top": 0,
+  "cut_x_range": [
+   0.241,
+   4.862
+  ],
+  "cut_y_range": [
+   0.2,
+   3.331
+  ]
+ },
+ {
+  "file": "MINI3_03_mill_T2_278Z",
+  "setup": "MINI",
+  "tool": "1/4in 1FL ZrN 278Z",
+  "stickout_set": 1.0,
+  "stickout_min_needed": 0.315,
+  "zmin": -0.265,
+  "zmax": 0.5906,
+  "feed_len_in": 553.9,
+  "rapid_len_in": 4.9,
+  "t_feed_min": 19.7,
+  "t_rapid_min": 0.03,
+  "t_est_min": 22.7,
+  "collisions": {},
+  "g0_below_stock_top": 0,
+  "cut_x_range": [
+   0.925,
+   4.075
+  ],
+  "cut_y_range": [
+   0.525,
+   2.875
+  ]
+ },
+ {
+  "file": "MINI3_04_cutout_T2_278Z",
+  "setup": "MINI",
+  "tool": "1/4in 1FL ZrN 278Z",
+  "stickout_set": 1.0,
+  "stickout_min_needed": 0.415,
+  "zmin": -0.365,
+  "zmax": 0.5906,
+  "feed_len_in": 1313.2,
+  "rapid_len_in": 3.1,
+  "t_feed_min": 43.97,
+  "t_rapid_min": 0.02,
+  "t_est_min": 50.6,
+  "collisions": {},
+  "g0_below_stock_top": 0,
+  "cut_x_range": [
+   0.26,
+   4.74
+  ],
+  "cut_y_range": [
+   0.26,
+   3.49
+  ]
+ }
+]

@@ -41,7 +41,7 @@ CUBE = FIXTURES / "orca_2.5.1_cube.gcode"
 MULTI = FIXTURES / "orca_u1_multimaterial_excerpt.gcode"
 ROUGH = FIXTURES / "fusion_3drough_excerpt.nc"
 FINISH = FIXTURES / "fusion_3dfinish_excerpt.nc"
-FUSION_REF = REPO / "spec" / "routers" / "shapeoko3_xxl" / "reference" / "fusion_sample_excerpt.nc"
+FUSION_REF = REPO / "spec" / "machines" / "shapeoko3_xxl" / "reference" / "fusion_sample_excerpt.nc"
 GOLDEN = sorted((REPO / "tests" / "golden").glob("*.nc"))
 
 

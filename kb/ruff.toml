@@ -1,0 +1,3 @@
+# kb/ holds standalone scripts kept as they ran (Fusion API scripts, aluminum analysis).
+# They are records, not part of the luregen package: don't lint or reformat them.
+exclude = ["**/*.py"]

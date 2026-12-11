@@ -1,0 +1,166 @@
+# 6061-T6 aluminum on this Shapeoko (belts X/Y, HDZ Z, DWP611 router) (#138).
+#
+# The data of kb/processes/aluminum/recipe.md (v1.7) sections 1-9, one value per number.
+# No loader reads this file yet (fabcore.feeds lands in S2/S3, #139/#140);
+# tests/unit/test_spec_reconcile.py checks it: feed = chipload x flutes x rpm, the
+# chip-thinning floor, and that every tool exists in tools.toml or shop.toml.
+#
+# Units are INCHES and IPM, as in the recipe and feeds.toml (Fusion posts these jobs in G20).
+# Provenance tags: citation keys in kb/sources/README.md. [J] = engineering judgement, to be
+# replaced by dial-in coupon results (kb/logs/dialin_log.csv). Conflicts Cn: kb/README.md.
+#
+# Each op: feed_ipm, doc_in, woc_in per level. "cons" runs first; move to "target" only after
+# the matching coupon result is logged.
+units = "inch"
+material = "6061"
+source = "kb/processes/aluminum/recipe.md v1.7 (2026-12-05)"
+
+[rpm]
+# Every feed below was computed at 16000 rpm (DWP611 dial 1 as the recipe assumes). The
+# machine's dial chart says dial 1 = 16500 (machine.toml, conflict C1): at 16500 every chip is
+# 3 % thinner than listed. Tach dial 1 and log it before changing this basis.
+basis = 16000
+dial = 1
+
+[chip]
+# Feed F = f_z x flutes x rpm. Radial chip thinning for r = WOC/D < 0.5:
+# h_eff = f_z x 2 sqrt(r (1 - r)) [GB-F]. Minimum h_eff before the tool rubs [GB-M]; [NYC] says
+# 0.001 for 1/8-3/8in tools (conflict C12): the recipe uses [GB-M]'s size-dependent floor.
+min_chip_in = { "0.25" = 0.001, "0.125" = 0.0005 }
+unit_power_in3_min_hp = 3.34     # K for 6061 [GB-M]: P (hp) = MRR / K
+
+[cam]
+# Recipe section 3-4 rules [J], consistent with [GB-M].
+ramp = "helix"
+ramp_angle_deg = 2.0
+# Ramp feed: every posted coupon op used 15 ipm (278Z) and 10 ipm (274Z) (analysis/recipe.json).
+# The recipe's "50 % of the cut feed" gives the same for the conservative adaptive and differs
+# elsewhere (conflict C10): the posted values are kept, since the coupon tests them.
+ramp_ipm = { "278Z" = 15, "274Z" = 10 }
+# Helix diameter (conflict C11): the recipe text says 0.15 / 0.09; the CAM scripts posted 0.20
+# on 278Z adaptives and 0.08 on 274Z bores. The recipe values are kept: they fit the 1.5 x D
+# channels with margin, and the helix diameter isn't a coupon test variable.
+helix_d_in = { "278Z" = 0.15, "274Z" = 0.09 }
+# Fusion "plunge feed" (non-cutting vertical feed) per tool; the V90 spot plunge is ops.spot.
+plunge_ipm = { "278Z" = 6, "274Z" = 4 }
+stock_to_leave_radial_in = 0.010
+stock_to_leave_axial_in = 0.005
+onion_skin_in = 0.010            # final cutout leaves this on the tape (mini coupon)
+adaptive_optimal_load_frac = [0.10, 0.12]   # of D
+min_channel_width_x_d = 1.5      # slots and channels, so adaptive can trochoid
+max_doc_x_d = [0.5, 0.75]        # belts + 0.75in stickout chatter beyond this [J], [NYC]
+coolant = "air"                  # air blast always; WD-40 mist for finishing passes only
+
+# ---- 278Z, 1/4in 1FL ZrN --------------------------------------------------------------------
+[ops."278Z".adaptive]
+cons = { feed_ipm = 30, doc_in = 0.125, woc_in = 0.030 }
+target = { feed_ipm = 50, doc_in = 0.1875, woc_in = 0.030 }
+
+[ops."278Z".wall_finish]
+# cons h_eff 0.00086 is under the 0.001 floor (conflict C9). Kept: the coupon (M-05, M-09)
+# checks it for rubbing; if it rubs, use target.
+doc = "full"
+cons = { feed_ipm = 35, woc_in = 0.010, below_min_chip = true }
+target = { feed_ipm = 45, woc_in = 0.010 }
+
+[ops."278Z".floor_finish]
+cons = { feed_ipm = 20, doc_in = 0.005, woc_in = 0.100 }
+target = { feed_ipm = 30, doc_in = 0.005, woc_in = 0.100 }
+
+[ops."278Z".slot]
+# Full-width slot (TF 1). No planned op uses it; a contour roughing ring is one.
+cons = { feed_ipm = 16, doc_in = 0.020, woc_in = 0.250 }
+target = { feed_ipm = 22, doc_in = 0.035, woc_in = 0.250 }
+
+[ops."278Z".face_rough]
+cons = { feed_ipm = 24, doc_in = 0.020, woc_in = 0.100 }
+target = { feed_ipm = 40, doc_in = 0.020, woc_in = 0.125 }
+
+[ops."278Z".face_finish]
+# Coupon F1 (50 %, woc 0.125) vs F2 (20 %, woc 0.050) decides the stepover.
+cons = { feed_ipm = 24, doc_in = 0.005, woc_in = 0.100 }
+target = { feed_ipm = 30, doc_in = 0.005, woc_in = 0.100 }
+
+[ops."278Z".shallow_wide]
+# [NYC]'s shallow adaptive at 16k (coupon notch E): 0.003 x 1 x 16000. Candidate for open areas
+# if notch E is as clean as notch B.
+candidate = { feed_ipm = 48, doc_in = 0.030, woc_in = 0.230 }
+
+# ---- 274Z, 1/8in 1FL ZrN --------------------------------------------------------------------
+[ops."274Z".adaptive]
+cons = { feed_ipm = 18, doc_in = 0.0625, woc_in = 0.0125 }
+target = { feed_ipm = 26, doc_in = 0.125, woc_in = 0.015 }
+
+[ops."274Z".wall_finish]
+doc = "full"
+cons = { feed_ipm = 20, woc_in = 0.005, below_min_chip = true }   # h_eff 0.00049 (C9)
+target = { feed_ipm = 26, woc_in = 0.005 }
+
+[ops."274Z".floor_finish]
+cons = { feed_ipm = 12, doc_in = 0.005, woc_in = 0.050 }
+target = { feed_ipm = 16, doc_in = 0.005, woc_in = 0.050 }
+
+[ops."274Z".helical_bore]
+# Tool-centre feed, full slot (TF 1), doc = helix pitch per turn. The edge chip is
+# D / (D - d) times the centre chip (recipe section 6): choose centre feed =
+# edge chip x rpm x (D - d) / D for a new hole size.
+# Smallest edge factor D / (D - d) of the recipe's holes (the 8 mm bore; 4.3 mm is 3.82).
+edge_factor_min = 1.66
+cons = { feed_ipm = 10, doc_in = 0.010, woc_in = 0.125 }
+target = { feed_ipm = 13, doc_in = 0.0156, woc_in = 0.125 }
+finish = { feed_ipm = 15, doc_in = 0.040, woc_in = 0.005 }
+
+# ---- V90, 90deg V-bit (shop.toml) -----------------------------------------------------------
+[ops."V90".spot]
+plunge_ipm = 5
+depth_in = 0.060          # 0.120in spot, smaller than the drill so it centres the point
+
+[ops."V90".engrave]
+cons = { feed_ipm = 12, doc_in = 0.010 }
+chamfer_width_in = 0.015
+
+# ---- holes and tapping (recipe sections 6-7) -------------------------------------------------
+[holes]
+# Helix too small below 2 x 1/8in tool plus room: V-spot on the CNC, drill on the drill press.
+min_helical_bore_in = 0.150
+grid_hole_in = 0.2015      # 1/4-20 tap drill (#7), helically bored with the 274Z
+grid_hole_depth_in = 0.51
+
+# Tap drill diameters in mm: [cut tap, form tap], and the recommended tap.
+[tapping.M3]
+drill_mm = [2.5, 2.8]
+tap = "spiral point"
+[tapping.M4]
+drill_mm = [3.3, 3.7]
+tap = "form"
+[tapping.M5]
+drill_mm = [4.2, 4.6]
+tap = "spiral flute cut tap for the 0.105in-wall edge holes, form elsewhere"
+[tapping.M6]
+drill_mm = [5.0, 5.5]
+tap = "cut tap"
+[tapping.M8]
+drill_mm = [6.8, 7.4]
+tap = "spiral point"
+[tapping."1/4-20"]
+drill_mm = [5.1054, 5.8]   # #7 = 0.201in; form 0.228in
+tap = "spiral point cut tap (MIC-6 tears with form taps)"
+
+# ---- acceptance (recipe section 8) -----------------------------------------------------------
+[acceptance]
+tram_in = 0.002                 # over a 4in circle sweep, X and Y
+faced_thickness_tol_in = 0.002  # 0.375 parts, 9 points
+flatness_tir_in = 0.002         # faced side, unclamped
+facing_step_in = 0.0005
+hole_position_in = 0.003
+bore_tol_in = { precision = 0.001, clearance = 0.003 }
+groove_fit_in = [0.0005, 0.0015]   # over the measured carriage-plate thickness
+steps_per_mm_err_in = 0.002        # over 5in
+
+# ---- runtime estimates, calibrated from the posted coupon files [NC] -------------------------
+[estimates]
+# Facing area rate per pass, 1/4in at 24 ipm x 0.100: measured 1.7 vs 2.4 theoretical
+# (conflict C13): the measured rate includes linking and pass extension.
+facing_in2_per_min = 1.7
+adaptive_in3_per_min = 0.11     # 30 ipm x 0.125 DOC
+helical_hole_min = 1.0          # per hole incl. finish, small holes

@@ -1,0 +1,61 @@
+# Shapeoko 3 XXL shop facts that the machine/tool schemas don't carry yet (#138).
+# No loader reads this file yet: fabcore (S2, #139) folds these keys into machine.toml and
+# tools.toml. tests/unit/test_spec_reconcile.py checks it parses and agrees with tools.toml.
+# Lengths in mm (inch in comments). Provenance tags are the citation keys in kb/sources/README.md;
+# [J] = engineering judgement from kb/processes/aluminum, to be confirmed by the dial-in coupon.
+
+[spindle]
+# Collets for the DWP611 (conflict C4). The aluminum recipe says "1/4in only", but the 274Z it
+# runs has a 0.125in shank [C3D-T], and tools.toml's 1/8in-shank tools ran in the owner's jobs
+# (#27, #28). So the machine has both. Owner to confirm (needs-input).
+collets_mm = [3.175, 6.35]
+collets_verified = false
+# No 3/8in collet is confirmed, and the #7 stub drill's 0.201in shank fits neither collet,
+# so those tools are listed under [excluded].
+collet_nut_diameter_mm = 22.1   # 0.87in, approx. (kb aluminum analysis, collision checks)
+# Dial 1 tach reading: none yet. kb/logs/dialin_log.csv gets it; see machine.toml [spindle].
+
+[limits]
+# Practical peak cutting force on a Shapeoko: ~18 lbf [NYC] vs ~20 lbf [GB-M] (conflict C8).
+# The lower value is kept. Every aluminum recipe line stays under 3.1 lbf.
+cutting_force_lbf = 18.0
+measured_cutting_power_w = 280.0   # [NYC]
+
+[estimates]
+# Machine factor on runtime estimates for GRBL acceleration on short adaptive segments [J].
+# Raise it if the coupon's actual/estimated ratio stays above it (recipe section 10).
+accel_allowance = 1.15
+
+# Stickout to set at the machine (calipers), per tool (conflicts C6, C7). The recipe sets 0.75in
+# for every coupon file; the deepest coupon feature needs 0.43in. Fusion's library keeps the
+# 278Z body length at 1.00in so CAM collision checks use a longer tool than the real one.
+[stickout."278Z"]
+mm = 19.05             # 0.75in
+cam_body_length_mm = 25.4
+
+[stickout."274Z"]
+mm = 19.05             # 0.75in; the superseded v1 coupon file OP1_02 needed 1.00in
+cam_body_length_mm = 19.05
+
+[stickout."V90"]
+mm = 19.05
+
+# Tools tools.toml can't express yet (shape has no "vee"); same fields as tools.toml where they apply.
+[tools."V90"]
+name = "90deg V-bit 1/4in (Carbide 3D #301 type)"
+number = 301           # Fusion Al library T3, which is ball_3.175 in tools.toml (conflict C5)
+shape = "vee"
+included_angle_deg = 90.0
+diameter = 6.35
+flutes = 2
+flute_length = 3.175   # 0.125in
+shank_diameter = 6.35
+uses = ["spot", "engrave", "chamfer"]
+
+# Tools in the aluminum Fusion library that must not be used on this machine.
+[excluded."drill_no7_stub"]
+reason = "0.201in shank fits neither collet; holes are helically bored with the 274Z"
+[excluded."surfacing_3fl_9.525"]
+reason = "3/8in shank: no 3/8in DWP611 collet confirmed (kb/sources gap: Elaire / DeWalt collet sizes)"
+[excluded."spot_drill_3.175"]
+reason = "replaced by the V90 for spotting"

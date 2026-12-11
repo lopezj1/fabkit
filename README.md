@@ -24,8 +24,9 @@ Default variant (`glide_2oz_tpu_fin`): PETG head and tail with a separate flexib
 ## Layout
 
 ```
-spec/      data only: designs/<family>/ (family.toml, profiles/, variants/), printers/, routers/,
-           hardware/, materials.toml
+spec/      data only: designs/<family>/ (family.toml, profiles/, variants/), machines/<machine>/
+           (printers and routers), hardware/, materials.toml
+kb/        knowledge base (Markdown): machines, materials, processes (aluminum), sources, logs
 packages/  uv workspace members:
   fabcore/          shared fabrication core (config layering, units, G-code, router IR, post,
                     verify/sim, viewer format, build stamps); light deps only
@@ -49,7 +50,7 @@ uv sync                                        # Python 3.13
 uv run lure --help
 ```
 
-Slicing needs OrcaSlicer 2.5.1. Its AppImage requires glibc 2.38 (Ubuntu 24.04+); on older hosts it runs in a container built from `tools/orca-runtime/` (selected automatically, see `spec/printers/snapmaker_u1/machine.toml`).
+Slicing needs OrcaSlicer 2.5.1. Its AppImage requires glibc 2.38 (Ubuntu 24.04+); on older hosts it runs in a container built from `tools/orca-runtime/` (selected automatically, see `spec/machines/snapmaker_u1/machine.toml`).
 
 ## Usage
 

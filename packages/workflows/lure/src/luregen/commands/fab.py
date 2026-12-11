@@ -14,7 +14,7 @@ def register(app: typer.Typer) -> None:
     def fab(
         build: Path = typer.Argument(..., help="Build folder (or its `latest` link)."),
         format: Format = typer.Option(
-            ..., "--format", help="print → spec/printers, cnc → spec/routers."
+            ..., "--format", help="print → a printer, cnc → a router (spec/machines)."
         ),
         machine: str | None = typer.Option(
             None, help="Machine folder name; defaults to the only one."

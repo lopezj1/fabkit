@@ -10,7 +10,8 @@ A local web app (`lure serve`) edits configs, shows the model with sections, pre
 
 - **`spec/` is data, `packages/` is behavior.** Anything tuned between builds (dimensions, weights, densities, targets, machines, tools, feeds) is TOML/CSV/JSON in `spec/`. Python only knows how to build a lure family or drive a machine type.
   - `spec/designs/<family>/{family.toml, profiles/, variants/}`: a variant is a buildable config.
-  - `spec/printers/<machine>/`, `spec/routers/<machine>/`: machine.toml, flattened slicer profiles or post.toml/tools/feeds, `reference/` sample G-code.
+  - `spec/machines/<machine>/` (printers and routers; a router has `post.toml`): machine.toml, flattened slicer profiles or post.toml/tools/feeds, `reference/` sample G-code. Resolve folders through `fabcore.config.machines`, which still accepts the old `spec/printers/` and `spec/routers/` paths.
+  - `kb/` is the knowledge base (Markdown). Every machine/tool/feed number in it has one value in `spec/` with a provenance comment; `kb/README.md` lists which `spec/` keys each page backs and the reconciled conflicts.
   - `spec/hardware/*.toml` (measured [min, max] masses, referenced by id), `spec/materials.toml`.
 - **Config layering:** `spec/designs/_common.toml` ← `family.toml` ← variant ← CLI `--set a.b=c`. Every build writes `resolved.toml`.
 - **uv workspace (#139):** the root `pyproject.toml` is a virtual workspace root (tool config, dependency groups); members live under `packages/`.

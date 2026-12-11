@@ -17,7 +17,7 @@ from luregen.fab.printer.orca import (
 )
 
 REPO = Path(__file__).resolve().parents[2]
-U1 = REPO / "spec" / "printers" / "snapmaker_u1"
+U1 = REPO / "spec" / "machines" / "snapmaker_u1"
 
 # Stands in for orca-slicer: writes plate_1.gcode and result.json into --outputdir.
 FAKE_SLICER = """#!/bin/sh

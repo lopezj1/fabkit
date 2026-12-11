@@ -89,7 +89,7 @@ def test_machines_and_materials(client):
     machines = {m["id"]: m for m in client.get("/api/machines").json()}
     assert machines["snapmaker_u1"]["type"] == "printer"
     assert machines["shapeoko3_xxl"]["type"] == "router"
-    assert machines["shapeoko3_xxl"]["path"] == "spec/routers/shapeoko3_xxl"
+    assert machines["shapeoko3_xxl"]["path"] == "spec/machines/shapeoko3_xxl"
     materials = {m["name"]: m for m in client.get("/api/materials").json()}
     assert materials["PETG"] == {
         "name": "PETG",

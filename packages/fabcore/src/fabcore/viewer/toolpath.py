@@ -53,7 +53,7 @@ RAPID, FEED, PLUNGE = 1, 2, 3
 DEFAULT_TOLERANCE = 0.02  # mm chord sagitta for arc tessellation
 DEFAULT_MAX_ARC_SEGMENTS = 512
 # CNC time estimate only: per-axis rapid rates (mm/min) and the wait per M6 (prompt, swap,
-# BitSetter probe), as in `spec/routers/shapeoko3_xxl/machine.toml` and `fab.router.verify`.
+# BitSetter probe), as in `spec/machines/shapeoko3_xxl/machine.toml` and `fab.router.verify`.
 DEFAULT_RAPID_RATES = (15000.0, 15000.0, 1300.0)
 DEFAULT_TOOL_CHANGE_S = 60.0
 DEFAULT_PAUSE_COMMANDS = ("M600", "PAUSE", "M601")

@@ -34,7 +34,7 @@ COPY packages/ packages/
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --group web --no-editable
 
-# --- 3. OrcaSlicer (pinned AppImages from spec/printers/snapmaker_u1/machine.toml) ----------
+# --- 3. OrcaSlicer (pinned AppImages from spec/machines/snapmaker_u1/machine.toml) ----------
 FROM ubuntu:24.04 AS orca
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       curl ca-certificates squashfs-tools \
