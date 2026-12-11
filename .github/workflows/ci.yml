@@ -39,6 +39,20 @@ jobs:
           path: artifacts/
           if-no-files-found: ignore
 
+  # Windows is a supported dev host (#148). Same suite, no PYTHONUTF8: the code must not
+  # depend on the OS default encoding (cp1252 here). Lint, the fabcore-only install and the
+  # OpenAPI check stay on Linux. Integration tests (real OrcaSlicer slice) are deselected by
+  # default on both OSes.
+  test-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --group web
+      - run: uv run pytest -q
+
   web:
     runs-on: ubuntu-24.04
     defaults:
