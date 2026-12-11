@@ -81,3 +81,30 @@ category = "metal"
 [materials.brass]
 density = 8.5
 category = "metal"
+
+# --- shop stock (not lure materials) (#138) ---
+# Categories start with "stock_" so the lure editor's material lists (luregen.api.formschema R7)
+# don't offer them. Typical published densities; weigh the stock and override when it matters.
+
+# 6061-T6 aluminum plate: the aluminum machining process (kb/processes/aluminum).
+[materials."6061"]
+density = 2.70
+category = "stock_metal"
+
+# Cast acrylic (PMMA) sheet: edge-lit signs (S6, #143).
+[materials.cast_acrylic]
+density = 1.19
+range = [1.18, 1.20]
+category = "stock_plastic"
+
+# Baltic birch plywood: layered signs (S8, #145) and jigs.
+[materials.baltic_birch]
+density = 0.68
+range = [0.60, 0.75]
+category = "stock_wood"
+
+# MDF: spoilboard and calibration cuts.
+[materials.mdf]
+density = 0.75
+range = [0.65, 0.80]
+category = "stock_wood"

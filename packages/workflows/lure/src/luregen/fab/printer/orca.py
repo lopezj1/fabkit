@@ -292,5 +292,5 @@ def slice_stls(
 
 
 def _repo_root(machine: PrinterMachine) -> Path:
-    # spec/printers/<machine>/ → repo root
+    # spec/machines/<machine>/ (or legacy spec/printers/<machine>/) → repo root
     return machine.root.resolve().parents[2]

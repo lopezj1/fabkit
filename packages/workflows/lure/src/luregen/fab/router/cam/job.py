@@ -71,7 +71,9 @@ class CncResult:
 
 
 def default_machine(spec: Path) -> str:
-    folders = sorted(p.name for p in (spec / "routers").iterdir() if p.is_dir())
+    from fabcore.config.machines import machine_dirs
+
+    folders = list(machine_dirs(spec, "router"))
     if len(folders) != 1:
         raise CncJobError(f"choose a router with --machine ({', '.join(folders)})")
     return folders[0]

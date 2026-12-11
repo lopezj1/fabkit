@@ -198,7 +198,7 @@ def test_print_fab_slices_the_fin_in_tpu_flat(fin_build: Path, tmp_path: Path, m
     assert "--load-filament-ids 4" in log and "--enable-support=0" in log
     assert "filament-TPU.json" in log
     tpu = json.loads(
-        (REPO / "spec/printers/snapmaker_u1/profiles/orca/filament-TPU.json").read_text()
+        (REPO / "spec/machines/snapmaker_u1/profiles/orca/filament-TPU.json").read_text()
     )
     assert tpu["name"] == "Generic TPU @U1 0.4 nozzle" and tpu["filament_type"] == ["TPU"]
     with pytest.raises(job.PrintJobError, match="cannot print"):

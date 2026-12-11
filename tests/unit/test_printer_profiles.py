@@ -17,7 +17,7 @@ from luregen.fab.printer.profiles import (
 )
 
 REPO = Path(__file__).resolve().parents[2]
-U1 = REPO / "spec" / "printers" / "snapmaker_u1"
+U1 = REPO / "spec" / "machines" / "snapmaker_u1"
 
 
 def _write(path: Path, data: dict, bom: bool = False) -> None:

@@ -1,4 +1,4 @@
-"""Feeds, speeds, depth of cut and stepover from `spec/routers/<machine>/feeds.toml` (#46).
+"""Feeds, speeds, depth of cut and stepover from `spec/machines/<machine>/feeds.toml` (#46).
 
 A port of the owner's cnc-feeds-speeds-calculator (Shapeoko A to Z data): the tables stay in
 inches in `feeds.toml`, this module applies the calculator's formulas and converts to mm and

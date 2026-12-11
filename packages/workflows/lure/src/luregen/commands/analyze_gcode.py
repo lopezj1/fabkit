@@ -8,7 +8,7 @@ def register(app: typer.Typer) -> None:
     def analyze_gcode(
         gcode: Path = typer.Argument(..., help="Reference G-code file.", exists=True),
         machine: str | None = typer.Option(
-            None, help="Router folder under spec/routers to diff against; defaults to the only one."
+            None, help="Router under spec/machines to diff against; defaults to the only one."
         ),
         spec: Path = typer.Option(Path("spec"), help="Spec root."),
         out: Path | None = typer.Option(None, help="Also write the proposed post.toml here."),
@@ -34,13 +34,14 @@ def register(app: typer.Typer) -> None:
 
 
 def _current_post(spec: Path, machine: str | None) -> Path | None:
-    routers = spec / "routers"
+    from fabcore.config.machines import machine_dir, machine_dirs
+
     if machine is None:
-        found = sorted(p.parent for p in routers.glob("*/post.toml"))
+        found = [p for p in machine_dirs(spec, "router").values() if (p / "post.toml").is_file()]
         if len(found) != 1:
             return None
         return found[0] / "post.toml"
-    path = routers / machine / "post.toml"
+    path = machine_dir(spec, "router", machine) / "post.toml"
     if not path.is_file():
         raise typer.BadParameter(f"no post.toml at {path}")
     return path

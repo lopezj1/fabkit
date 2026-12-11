@@ -36,6 +36,13 @@ min_margin_mm = 6.35          # at least 1/4in of waste all around
 [spindle]
 # Hand-set router: GRBL has $30=1000 and laser mode $32=1, so the G-code S word has no
 # effect on the machine. Speed comes only from the dial; the post prints the dial setting.
+# Provenance (#138, kb/README.md conflicts C1-C3): dial_rpm is Carbide 3D's DWP611 chart.
+# The aluminum recipe assumes dial 1 = 16000 (DeWalt's published 16k-27k range, never tached)
+# and interpolates dials 2-5 linearly (18200/20400/22600/24800, its own unverified guess). The
+# chart stays: it is a published measurement and lure feeds and golden G-code depend on it.
+# Aluminum feeds keep the recipe's 16000 basis (aluminum.toml rpm.basis). Tach dial 1 and
+# record it in kb/logs/dialin_log.csv; a measured value replaces dial_rpm[0] with a test.
+# Collets, holder and stickout: shop.toml.
 kind = "dewalt_611"
 min_rpm = 16500
 max_rpm = 27000

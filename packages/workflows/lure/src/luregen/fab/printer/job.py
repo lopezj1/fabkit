@@ -95,7 +95,9 @@ class PrintResult:
 
 
 def default_machine(spec: Path) -> str:
-    folders = sorted(p.name for p in (spec / "printers").iterdir() if p.is_dir())
+    from fabcore.config.machines import machine_dirs
+
+    folders = list(machine_dirs(spec, "printer"))
     if len(folders) != 1:
         raise PrintJobError(f"choose a printer with --machine ({', '.join(folders)})")
     return folders[0]
@@ -220,8 +222,10 @@ def run(
     names = printable_parts(cfg, report, parts)
 
     emit("plan", msg="filament slots and supports")
+    from fabcore.config.machines import machine_dir
+
     machine: PrinterMachine = load_machine(
-        spec / "printers" / (machine_name or default_machine(spec))
+        machine_dir(spec, "printer", machine_name or default_machine(spec))
     )
     app = machine.slicer(app_key)
     roundover = ((report.get("envelope") or {}).get("roundover") or {}).get("applied_mm")

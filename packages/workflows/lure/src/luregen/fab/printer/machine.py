@@ -1,4 +1,4 @@
-"""Printer machine config: `spec/printers/<machine>/machine.toml`."""
+"""Printer machine config: `spec/machines/<machine>/machine.toml`."""
 
 import json
 import tomllib
@@ -78,7 +78,7 @@ class FilamentSlot:
 
 @dataclass(frozen=True)
 class PrinterMachine:
-    """A printer folder under `spec/printers/`, with its slicer apps and overrides."""
+    """A printer folder under `spec/machines/`, with its slicer apps and overrides."""
 
     root: Path
     name: str

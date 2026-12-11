@@ -6,7 +6,7 @@ import typer
 def register(app: typer.Typer) -> None:
     @app.command("sync-profiles")
     def sync_profiles(
-        printer: str = typer.Argument(..., help="Printer folder under spec/printers/."),
+        printer: str = typer.Argument(..., help="Printer folder under spec/machines/."),
         app_key: list[str] = typer.Option(
             [], "--app", help="Slicer app key from machine.toml (repeatable; default: all)."
         ),
@@ -18,7 +18,9 @@ def register(app: typer.Typer) -> None:
         from luregen.fab.printer.profiles import sync_profiles as sync
 
         try:
-            machine = load_machine(spec_root / "printers" / printer)
+            from fabcore.config.machines import machine_dir
+
+            machine = load_machine(machine_dir(spec_root, "printer", printer))
             for key in app_key or list(machine.apps):
                 slicer = machine.slicer(key)
                 typer.echo(f"{slicer.label} {slicer.tag} ({slicer.repo})")

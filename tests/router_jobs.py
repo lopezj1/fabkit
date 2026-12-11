@@ -24,7 +24,7 @@ from fabcore.fab.router.post_config import (
 )
 
 REPO = Path(__file__).resolve().parents[1]
-ROUTER = REPO / "spec" / "routers" / "shapeoko3_xxl"
+ROUTER = REPO / "spec" / "machines" / "shapeoko3_xxl"
 GOLDEN = Path(__file__).resolve().parent / "golden"
 
 

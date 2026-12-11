@@ -196,8 +196,13 @@ def spec_router(root: Path) -> APIRouter:
     @router.get("/machines")
     def list_machines() -> list[MachineSummary]:
         out = []
-        for kind, folder in (("printer", "printers"), ("router", "routers")):
-            for toml in sorted((spec / folder).glob("*/machine.toml")):
+        from fabcore.config.machines import machine_dirs
+
+        for kind in ("printer", "router"):
+            for folder in machine_dirs(spec, kind).values():
+                toml = folder / "machine.toml"
+                if not toml.is_file():
+                    continue
                 data = tomllib.loads(toml.read_text())
                 out.append(
                     MachineSummary(

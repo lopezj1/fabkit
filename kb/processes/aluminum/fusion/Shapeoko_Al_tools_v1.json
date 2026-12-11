@@ -1,0 +1,996 @@
+{
+    "data": [
+        {
+            "BMC": "carbide",
+            "GRADE": "Mill Generic",
+            "description": "1/4in 1FL ZrN 278Z (stickout 1.00in)",
+            "geometry": {
+                "CSP": false,
+                "DC": 0.24999999999999997,
+                "HAND": true,
+                "LB": 0.9999999999999999,
+                "LCF": 0.7499999999999999,
+                "NOF": 1,
+                "NT": 1,
+                "OAL": 2.5,
+                "RE": 0,
+                "SFDM": 0.24999999999999997,
+                "TA": 0,
+                "TP": 0,
+                "assemblyGaugeLength": 4.6,
+                "shoulder-diameter": 0.24999999999999997,
+                "shoulder-length": 0.7499999999999999,
+                "thread-profile-angle": 60,
+                "tip-diameter": 0.24999999999999997,
+                "tip-length": 0,
+                "tip-offset": 0
+            },
+            "guid": "",
+            "holder": {
+                "description": "DeWalt DWP611 1/4in collet nut + router body (approx.)",
+                "gaugeLength": 3.5999999999999996,
+                "guid": "",
+                "product-id": "DWP611",
+                "product-link": "",
+                "segments": [
+                    {
+                        "height": 0.15,
+                        "lower-diameter": 0.7,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.55,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.3,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.6,
+                        "lower-diameter": 1.2,
+                        "upper-diameter": 1.2
+                    },
+                    {
+                        "height": 2,
+                        "lower-diameter": 2.75,
+                        "upper-diameter": 2.75
+                    }
+                ],
+                "type": "holder",
+                "unit": "inches",
+                "vendor": "DeWalt"
+            },
+            "post-process": {
+                "break-control": false,
+                "comment": "1/4in 1FL ZrN 278Z (stickout 1.00in)",
+                "diameter-offset": 2,
+                "length-offset": 2,
+                "live": true,
+                "manual-tool-change": true,
+                "number": 2,
+                "turret": 0
+            },
+            "product-id": "278Z",
+            "product-link": "",
+            "start-values": {
+                "presets": [
+                    {
+                        "description": "DOC 0.125 / WOC 0.030 / h_eff 0.0012",
+                        "f_n": 0.000375,
+                        "f_z": 0.001875,
+                        "guid": "bec11f7f-2dde-4002-8e11-68c340ae3be2",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al adaptive - conservative",
+                        "ramp-angle": 2,
+                        "stepdown": 0.125,
+                        "stepover": 0.03,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": true,
+                        "use-stepover": true,
+                        "v_c": 1047.1975511965977,
+                        "v_f": 30,
+                        "v_f_leadIn": 30,
+                        "v_f_leadOut": 30,
+                        "v_f_plunge": 6,
+                        "v_f_ramp": 15,
+                        "v_f_transition": 30
+                    },
+                    {
+                        "description": "DOC 0.1875 / WOC 0.030 / h_eff 0.0020",
+                        "f_n": 5e-04,
+                        "f_z": 0.003125,
+                        "guid": "2aec30de-c3fa-4d8b-b29d-2a32583f6013",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al adaptive - target",
+                        "ramp-angle": 3,
+                        "stepdown": 0.1875,
+                        "stepover": 0.03,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": true,
+                        "use-stepover": true,
+                        "v_c": 1047.1975511965977,
+                        "v_f": 50,
+                        "v_f_leadIn": 50,
+                        "v_f_leadOut": 50,
+                        "v_f_plunge": 8,
+                        "v_f_ramp": 20,
+                        "v_f_transition": 50
+                    },
+                    {
+                        "description": "0.010 radial full depth, climb",
+                        "f_n": 0.000375,
+                        "f_z": 0.0021875,
+                        "guid": "033ce28a-9da9-424a-acd7-f56c7f7e3f29",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al wall finish",
+                        "ramp-angle": 2,
+                        "stepover": 0.01,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": false,
+                        "use-stepover": true,
+                        "v_c": 1047.1975511965977,
+                        "v_f": 35,
+                        "v_f_leadIn": 35,
+                        "v_f_leadOut": 35,
+                        "v_f_plunge": 6,
+                        "v_f_ramp": 15,
+                        "v_f_transition": 35
+                    },
+                    {
+                        "description": "40% stepover, 0.005 axial",
+                        "f_n": 0.000375,
+                        "f_z": 0.00125,
+                        "guid": "a36f703b-6217-4329-8a13-e1c3dd37bcc1",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al floor/face finish",
+                        "ramp-angle": 2,
+                        "stepdown": 0.005,
+                        "stepover": 0.1,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": true,
+                        "use-stepover": true,
+                        "v_c": 1047.1975511965977,
+                        "v_f": 20,
+                        "v_f_leadIn": 20,
+                        "v_f_leadOut": 20,
+                        "v_f_plunge": 6,
+                        "v_f_ramp": 15,
+                        "v_f_transition": 20
+                    },
+                    {
+                        "description": "40% stepover, 0.020 DOC",
+                        "f_n": 0.000375,
+                        "f_z": 0.0015,
+                        "guid": "853c61b3-dff8-40fa-b53a-69f065b00e55",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al facing rough",
+                        "ramp-angle": 2,
+                        "stepdown": 0.02,
+                        "stepover": 0.1,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": true,
+                        "use-stepover": true,
+                        "v_c": 1047.1975511965977,
+                        "v_f": 24,
+                        "v_f_leadIn": 24,
+                        "v_f_leadOut": 24,
+                        "v_f_plunge": 6,
+                        "v_f_ramp": 15,
+                        "v_f_transition": 24
+                    },
+                    {
+                        "description": "full slot 0.020 DOC",
+                        "f_n": 0.0003125,
+                        "f_z": 0.001,
+                        "guid": "d65f8291-bd6a-4598-926b-19f0caa28c6a",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al slot (avoid)",
+                        "ramp-angle": 2,
+                        "stepdown": 0.02,
+                        "stepover": 0.25,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": true,
+                        "use-stepover": true,
+                        "v_c": 1047.1975511965977,
+                        "v_f": 16,
+                        "v_f_leadIn": 16,
+                        "v_f_leadOut": 16,
+                        "v_f_plunge": 5,
+                        "v_f_ramp": 10,
+                        "v_f_transition": 16
+                    }
+                ]
+            },
+            "type": "flat end mill",
+            "unit": "inches",
+            "vendor": "Carbide 3D"
+        },
+        {
+            "BMC": "carbide",
+            "GRADE": "Mill Generic",
+            "description": "1/8in 1FL ZrN 274Z (stickout 0.75in)",
+            "geometry": {
+                "CSP": false,
+                "DC": 0.12499999999999999,
+                "HAND": true,
+                "LB": 0.7499999999999999,
+                "LCF": 0.49999999999999994,
+                "NOF": 1,
+                "NT": 1,
+                "OAL": 1.4999999999999998,
+                "RE": 0,
+                "SFDM": 0.12499999999999999,
+                "TA": 0,
+                "TP": 0,
+                "assemblyGaugeLength": 4.349999999999999,
+                "shoulder-diameter": 0.12499999999999999,
+                "shoulder-length": 0.49999999999999994,
+                "thread-profile-angle": 60,
+                "tip-diameter": 0.12499999999999999,
+                "tip-length": 0,
+                "tip-offset": 0
+            },
+            "guid": "",
+            "holder": {
+                "description": "DeWalt DWP611 1/4in collet nut + router body (approx.)",
+                "gaugeLength": 3.5999999999999996,
+                "guid": "",
+                "product-id": "DWP611",
+                "product-link": "",
+                "segments": [
+                    {
+                        "height": 0.15,
+                        "lower-diameter": 0.7,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.55,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.3,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.6,
+                        "lower-diameter": 1.2,
+                        "upper-diameter": 1.2
+                    },
+                    {
+                        "height": 2,
+                        "lower-diameter": 2.75,
+                        "upper-diameter": 2.75
+                    }
+                ],
+                "type": "holder",
+                "unit": "inches",
+                "vendor": "DeWalt"
+            },
+            "post-process": {
+                "break-control": false,
+                "comment": "1/8in 1FL ZrN 274Z (stickout 0.75in)",
+                "diameter-offset": 1,
+                "length-offset": 1,
+                "live": true,
+                "manual-tool-change": true,
+                "number": 1,
+                "turret": 0
+            },
+            "product-id": "274Z",
+            "product-link": "",
+            "start-values": {
+                "presets": [
+                    {
+                        "description": "DOC 0.0625 / WOC 0.0125",
+                        "f_n": 0.00025,
+                        "f_z": 0.001125,
+                        "guid": "9e71a6ae-fa37-47e5-a3c6-2135f49873f8",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al adaptive - conservative",
+                        "ramp-angle": 2,
+                        "stepdown": 0.0625,
+                        "stepover": 0.0125,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": true,
+                        "use-stepover": true,
+                        "v_c": 523.5987755982989,
+                        "v_f": 18,
+                        "v_f_leadIn": 18,
+                        "v_f_leadOut": 18,
+                        "v_f_plunge": 4,
+                        "v_f_ramp": 10,
+                        "v_f_transition": 18
+                    },
+                    {
+                        "description": "DOC 0.125 / WOC 0.015",
+                        "f_n": 0.0003125,
+                        "f_z": 0.001625,
+                        "guid": "dcbd4133-214d-4a27-a51d-07a578a27f66",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al adaptive - target",
+                        "ramp-angle": 3,
+                        "stepdown": 0.125,
+                        "stepover": 0.015,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": true,
+                        "use-stepover": true,
+                        "v_c": 523.5987755982989,
+                        "v_f": 26,
+                        "v_f_leadIn": 26,
+                        "v_f_leadOut": 26,
+                        "v_f_plunge": 5,
+                        "v_f_ramp": 13,
+                        "v_f_transition": 26
+                    },
+                    {
+                        "description": "pitch 0.010/rev",
+                        "f_n": 0.00025,
+                        "f_z": 0.000625,
+                        "guid": "98110046-5502-4972-a864-c5591ba9c7d5",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al helical bore / slot",
+                        "ramp-angle": 2,
+                        "stepdown": 0.01,
+                        "stepover": 0.125,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": true,
+                        "use-stepover": true,
+                        "v_c": 523.5987755982989,
+                        "v_f": 10,
+                        "v_f_leadIn": 10,
+                        "v_f_leadOut": 10,
+                        "v_f_plunge": 4,
+                        "v_f_ramp": 10,
+                        "v_f_transition": 10
+                    },
+                    {
+                        "description": "0.005 radial",
+                        "f_n": 0.00025,
+                        "f_z": 0.00125,
+                        "guid": "1525c4e3-466f-4e67-be41-94d45be1dc8b",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al wall finish",
+                        "ramp-angle": 2,
+                        "stepover": 0.005,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": false,
+                        "use-stepover": true,
+                        "v_c": 523.5987755982989,
+                        "v_f": 20,
+                        "v_f_leadIn": 20,
+                        "v_f_leadOut": 20,
+                        "v_f_plunge": 4,
+                        "v_f_ramp": 10,
+                        "v_f_transition": 20
+                    }
+                ]
+            },
+            "type": "flat end mill",
+            "unit": "inches",
+            "vendor": "Carbide 3D"
+        },
+        {
+            "BMC": "carbide",
+            "GRADE": "Mill Generic",
+            "description": "90deg V-bit 1/4in (Carbide 3D #301-type)",
+            "geometry": {
+                "CSP": false,
+                "DC": 0.24999999999999997,
+                "HAND": true,
+                "LB": 0.7499999999999999,
+                "LCF": 0.12499999999999999,
+                "NOF": 2,
+                "NT": 1,
+                "OAL": 1.9999999999999998,
+                "RE": 0,
+                "SFDM": 0.24999999999999997,
+                "TA": 45,
+                "TP": 0,
+                "assemblyGaugeLength": 4.349999999999999,
+                "shoulder-diameter": 0.24999999999999997,
+                "shoulder-length": 0.12499999999999999,
+                "thread-profile-angle": 60,
+                "tip-diameter": 0,
+                "tip-length": 0,
+                "tip-offset": 0
+            },
+            "guid": "",
+            "holder": {
+                "description": "DeWalt DWP611 1/4in collet nut + router body (approx.)",
+                "gaugeLength": 3.5999999999999996,
+                "guid": "",
+                "product-id": "DWP611",
+                "product-link": "",
+                "segments": [
+                    {
+                        "height": 0.15,
+                        "lower-diameter": 0.7,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.55,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.3,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.6,
+                        "lower-diameter": 1.2,
+                        "upper-diameter": 1.2
+                    },
+                    {
+                        "height": 2,
+                        "lower-diameter": 2.75,
+                        "upper-diameter": 2.75
+                    }
+                ],
+                "type": "holder",
+                "unit": "inches",
+                "vendor": "DeWalt"
+            },
+            "post-process": {
+                "break-control": false,
+                "comment": "V90",
+                "diameter-offset": 3,
+                "length-offset": 3,
+                "live": true,
+                "manual-tool-change": true,
+                "number": 3,
+                "turret": 0
+            },
+            "product-id": "V90",
+            "product-link": "",
+            "start-values": {
+                "presets": [
+                    {
+                        "description": "0.010 deep engrave",
+                        "f_n": 0.0003125,
+                        "f_z": 0.000375,
+                        "guid": "634d949c-9ff7-4d13-a03f-891b32a7482c",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al engrave/chamfer",
+                        "ramp-angle": 2,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": false,
+                        "use-stepover": false,
+                        "v_c": 1047.1975511965977,
+                        "v_f": 12,
+                        "v_f_leadIn": 12,
+                        "v_f_leadOut": 12,
+                        "v_f_plunge": 5,
+                        "v_f_ramp": 8,
+                        "v_f_transition": 12
+                    }
+                ]
+            },
+            "type": "chamfer mill",
+            "unit": "inches",
+            "vendor": ""
+        },
+        {
+            "BMC": "carbide",
+            "GRADE": "generic",
+            "description": "90deg V-bit used as spot drill (same tool as T3)",
+            "geometry": {
+                "CSP": false,
+                "DC": 0.24999999999999997,
+                "HAND": true,
+                "LB": 0.7499999999999999,
+                "LCF": 0.12499999999999999,
+                "NOF": 2,
+                "NT": 1,
+                "OAL": 1.9999999999999998,
+                "RE": 0,
+                "SFDM": 0.24999999999999997,
+                "SIG": 90,
+                "TP": 0,
+                "assemblyGaugeLength": 4.349999999999999,
+                "shoulder-length": 0.12499999999999999,
+                "thread-profile-angle": 60,
+                "tip-diameter": 0,
+                "tip-length": 0,
+                "tip-offset": 0
+            },
+            "guid": "",
+            "holder": {
+                "description": "DeWalt DWP611 1/4in collet nut + router body (approx.)",
+                "gaugeLength": 3.5999999999999996,
+                "guid": "",
+                "product-id": "DWP611",
+                "product-link": "",
+                "segments": [
+                    {
+                        "height": 0.15,
+                        "lower-diameter": 0.7,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.55,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.3,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.6,
+                        "lower-diameter": 1.2,
+                        "upper-diameter": 1.2
+                    },
+                    {
+                        "height": 2,
+                        "lower-diameter": 2.75,
+                        "upper-diameter": 2.75
+                    }
+                ],
+                "type": "holder",
+                "unit": "inches",
+                "vendor": "DeWalt"
+            },
+            "post-process": {
+                "break-control": false,
+                "comment": "V90",
+                "diameter-offset": 3,
+                "length-offset": 3,
+                "live": true,
+                "manual-tool-change": true,
+                "number": 3,
+                "turret": 0
+            },
+            "product-id": "V90",
+            "product-link": "",
+            "start-values": {
+                "presets": [
+                    {
+                        "description": "0.010 deep engrave",
+                        "f_z": 0.000375,
+                        "guid": "d8451c03-e250-4998-b4d3-b483c3ab2a4d",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "name": "Al engrave/chamfer",
+                        "tool-coolant": "disabled",
+                        "use-feed-per-revolution": false,
+                        "v_c": 1047.1975511965977,
+                        "v_f": 12,
+                        "v_f_leadIn": 12,
+                        "v_f_leadOut": 12,
+                        "v_f_plunge": 5,
+                        "v_f_ramp": 8,
+                        "v_f_retract": 10,
+                        "v_f_transition": 12
+                    }
+                ]
+            },
+            "type": "spot drill",
+            "unit": "inches",
+            "vendor": ""
+        },
+        {
+            "BMC": "carbide",
+            "GRADE": "generic",
+            "description": "#7 (0.201in) carbide stub drill 135deg",
+            "geometry": {
+                "CSP": false,
+                "DC": 0.201,
+                "HAND": true,
+                "LB": 1.1,
+                "LCF": 0.95,
+                "NOF": 2,
+                "NT": 1,
+                "OAL": 2.25,
+                "RE": 0,
+                "SFDM": 0.201,
+                "SIG": 135,
+                "TP": 0,
+                "assemblyGaugeLength": 4.7,
+                "shoulder-length": 0.95,
+                "thread-profile-angle": 60,
+                "tip-diameter": 0,
+                "tip-length": 0,
+                "tip-offset": 0
+            },
+            "guid": "",
+            "holder": {
+                "description": "DeWalt DWP611 1/4in collet nut + router body (approx.)",
+                "gaugeLength": 3.5999999999999996,
+                "guid": "",
+                "product-id": "DWP611",
+                "product-link": "",
+                "segments": [
+                    {
+                        "height": 0.15,
+                        "lower-diameter": 0.7,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.55,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.3,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.6,
+                        "lower-diameter": 1.2,
+                        "upper-diameter": 1.2
+                    },
+                    {
+                        "height": 2,
+                        "lower-diameter": 2.75,
+                        "upper-diameter": 2.75
+                    }
+                ],
+                "type": "holder",
+                "unit": "inches",
+                "vendor": "DeWalt"
+            },
+            "post-process": {
+                "break-control": false,
+                "comment": "#7 (0.201in) carbide stub drill 135deg",
+                "diameter-offset": 4,
+                "length-offset": 4,
+                "live": true,
+                "manual-tool-change": true,
+                "number": 4,
+                "turret": 0
+            },
+            "product-id": "#7-stub",
+            "product-link": "",
+            "start-values": {
+                "presets": [
+                    {
+                        "description": "0.0020 in/rev carbide stub, peck",
+                        "f_n": 0.002,
+                        "f_n_retract": 0,
+                        "f_z": 0,
+                        "guid": "e6f98a42-1715-4732-a331-ad3d5ad79212",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "name": "Al peck drill",
+                        "tool-coolant": "disabled",
+                        "use-feed-per-revolution": true,
+                        "v_c": 841.9468311620645,
+                        "v_f": 0,
+                        "v_f_leadIn": 0,
+                        "v_f_leadOut": 0,
+                        "v_f_ramp": 0,
+                        "v_f_transition": 0
+                    }
+                ]
+            },
+            "type": "drill",
+            "unit": "inches",
+            "vendor": ""
+        },
+        {
+            "BMC": "carbide",
+            "GRADE": "generic",
+            "description": "1/8in 90deg carbide spot drill",
+            "geometry": {
+                "CSP": false,
+                "DC": 0.12499999999999999,
+                "HAND": true,
+                "LB": 0.4,
+                "LCF": 0.24999999999999997,
+                "NOF": 2,
+                "NT": 1,
+                "OAL": 1.4999999999999998,
+                "RE": 0,
+                "SFDM": 0.12499999999999999,
+                "SIG": 90,
+                "TP": 0,
+                "assemblyGaugeLength": 3.9999999999999996,
+                "shoulder-length": 0.24999999999999997,
+                "thread-profile-angle": 60,
+                "tip-diameter": 0,
+                "tip-length": 0,
+                "tip-offset": 0
+            },
+            "guid": "",
+            "holder": {
+                "description": "DeWalt DWP611 1/4in collet nut + router body (approx.)",
+                "gaugeLength": 3.5999999999999996,
+                "guid": "",
+                "product-id": "DWP611",
+                "product-link": "",
+                "segments": [
+                    {
+                        "height": 0.15,
+                        "lower-diameter": 0.7,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.55,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.3,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.6,
+                        "lower-diameter": 1.2,
+                        "upper-diameter": 1.2
+                    },
+                    {
+                        "height": 2,
+                        "lower-diameter": 2.75,
+                        "upper-diameter": 2.75
+                    }
+                ],
+                "type": "holder",
+                "unit": "inches",
+                "vendor": "DeWalt"
+            },
+            "post-process": {
+                "break-control": false,
+                "comment": "1/8in 90deg carbide spot drill",
+                "diameter-offset": 5,
+                "length-offset": 5,
+                "live": true,
+                "manual-tool-change": true,
+                "number": 5,
+                "turret": 0
+            },
+            "product-id": "spot-1/8",
+            "product-link": "",
+            "start-values": {
+                "presets": [
+                    {
+                        "description": "0.0010 in/rev carbide stub, peck",
+                        "f_n": 0.001,
+                        "f_n_retract": 0,
+                        "f_z": 0,
+                        "guid": "d14c04e7-165c-49e7-8759-fe2d3ace09ce",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "name": "Al peck drill",
+                        "tool-coolant": "disabled",
+                        "use-feed-per-revolution": true,
+                        "v_c": 523.5987755982989,
+                        "v_f": 0,
+                        "v_f_leadIn": 0,
+                        "v_f_leadOut": 0,
+                        "v_f_ramp": 0,
+                        "v_f_transition": 0
+                    }
+                ]
+            },
+            "type": "spot drill",
+            "unit": "inches",
+            "vendor": ""
+        },
+        {
+            "BMC": "carbide",
+            "GRADE": "Mill Generic",
+            "description": "OPTION: 3/8in 3FL ZrN 0.015R surfacing endmill (needs 3/8 collet)",
+            "geometry": {
+                "CSP": false,
+                "DC": 0.37499999999999994,
+                "HAND": true,
+                "LB": 0.9999999999999999,
+                "LCF": 0.49999999999999994,
+                "NOF": 3,
+                "NT": 1,
+                "OAL": 1.9999999999999998,
+                "RE": 0.014999999999999998,
+                "SFDM": 0.37499999999999994,
+                "TA": 0,
+                "TP": 0,
+                "assemblyGaugeLength": 4.6,
+                "shoulder-diameter": 0.37499999999999994,
+                "shoulder-length": 0.49999999999999994,
+                "thread-profile-angle": 60,
+                "tip-diameter": 0.3449999999999999,
+                "tip-length": 0,
+                "tip-offset": 0
+            },
+            "guid": "",
+            "holder": {
+                "description": "DeWalt DWP611 1/4in collet nut + router body (approx.)",
+                "gaugeLength": 3.5999999999999996,
+                "guid": "",
+                "product-id": "DWP611",
+                "product-link": "",
+                "segments": [
+                    {
+                        "height": 0.15,
+                        "lower-diameter": 0.7,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.55,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.3,
+                        "lower-diameter": 0.87,
+                        "upper-diameter": 0.87
+                    },
+                    {
+                        "height": 0.6,
+                        "lower-diameter": 1.2,
+                        "upper-diameter": 1.2
+                    },
+                    {
+                        "height": 2,
+                        "lower-diameter": 2.75,
+                        "upper-diameter": 2.75
+                    }
+                ],
+                "type": "holder",
+                "unit": "inches",
+                "vendor": "DeWalt"
+            },
+            "post-process": {
+                "break-control": false,
+                "comment": "OPTION: 3/8in 3FL ZrN 0.015R surfacing endmill (needs 3/8 collet)",
+                "diameter-offset": 6,
+                "length-offset": 6,
+                "live": true,
+                "manual-tool-change": true,
+                "number": 6,
+                "turret": 0
+            },
+            "product-id": "3/8-3FL-CR",
+            "product-link": "",
+            "start-values": {
+                "presets": [
+                    {
+                        "description": "60% stepover 0.020 DOC",
+                        "f_n": 5e-04,
+                        "f_z": 0.001,
+                        "guid": "85377611-9861-430b-8b60-162429789040",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al surfacing - conservative",
+                        "ramp-angle": 2,
+                        "stepdown": 0.02,
+                        "stepover": 0.225,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": true,
+                        "use-stepover": true,
+                        "v_c": 1570.7963267948962,
+                        "v_f": 48,
+                        "v_f_leadIn": 48,
+                        "v_f_leadOut": 48,
+                        "v_f_plunge": 8,
+                        "v_f_ramp": 20,
+                        "v_f_transition": 48
+                    },
+                    {
+                        "description": "60% stepover 0.025 DOC",
+                        "f_n": 0.000625,
+                        "f_z": 0.0015,
+                        "guid": "b6dc3e83-71c3-4ef8-b1d7-41aa1054bd5e",
+                        "material": {
+                            "category": "metal",
+                            "query": "Aluminum",
+                            "use-hardness": false
+                        },
+                        "n": 16000,
+                        "n_ramp": 16000,
+                        "name": "Al surfacing - target",
+                        "ramp-angle": 2,
+                        "stepdown": 0.025,
+                        "stepover": 0.225,
+                        "tool-coolant": "disabled",
+                        "use-stepdown": true,
+                        "use-stepover": true,
+                        "v_c": 1570.7963267948962,
+                        "v_f": 72,
+                        "v_f_leadIn": 72,
+                        "v_f_leadOut": 72,
+                        "v_f_plunge": 10,
+                        "v_f_ramp": 25,
+                        "v_f_transition": 72
+                    }
+                ]
+            },
+            "type": "bull nose end mill",
+            "unit": "inches",
+            "vendor": ""
+        }
+    ],
+    "version": 37
+}

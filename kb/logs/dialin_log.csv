@@ -1,0 +1,30 @@
+op,setup,tool,rpm,feed_ipm,chipload_programmed,chipload_effective,doc,woc,chip_appearance,sound,finish,measured_dim,target_dim,error,actual_time,notes
+M-01a pre-face whole top,MINI,T2 278Z 1/4 1FL,16000,24,0.0015,0.00147,0.01,0.1,,,,,,,,est 7 min
+M-01b face F1 left half (50% climb),MINI,T2 278Z 1/4 1FL,16000,24,0.0015,0.0015,0.005,0.125,,,,,,,,finish 1-5; step between passes (indicator); est 7 min
+M-01c face F2 right half (20% climb),MINI,T2 278Z 1/4 1FL,16000,24,0.0015,0.0012,0.005,0.05,,,,,,,,scallop vs F1; is it worth 2.5x the time? est 18 min
+M-01 step at the F1|F2 border,MINI,T2 278Z 1/4 1FL,,,,,,,,,,,,,,indicator across the border
+M-02 ladder A (open notch),MINI,T2 278Z 1/4 1FL,16000,30,0.00187,0.00122,0.125,0.03,,,,,,,,sound 1-5; chips; wall Ra; floor Ra; est 3.5 min
+M-02 ladder B (open notch),MINI,T2 278Z 1/4 1FL,16000,50,0.00313,0.00203,0.125,0.03,,,,,,,,est 2.5 min
+M-03 ladder E shallow-wide (open notch),MINI,T2 278Z 1/4 1FL,16000,48,0.003,0.003,0.03,0.23,,,,,,,,same notch as A/B; est 4.4 min
+M-04 boss recess rough,MINI,T2 278Z 1/4 1FL,16000,30,0.00187,0.00122,0.125,0.03,,,,,,,,est 10.5 min
+M-05 wall finish: boss 0.750,MINI,T2 278Z 1/4 1FL,16000,35,0.00219,0.00086,full,0.01,,,,,0.7500,,,(measured-0.750)/2 = deflection+runout
+M-05 wall finish: recess 1.500,MINI,T2 278Z 1/4 1FL,16000,35,0.00219,0.00086,full,0.01,,,,,1.5000,,,
+M-06 floor finish (boss height),MINI,T2 278Z 1/4 1FL,16000,20,0.00125,0.00122,0.005,0.1,,,,,0.2500,,,boss height from the faced top
+M-07 bores: whole-file time,MINI,T1 274Z 1/8 1FL,16000,10,0.00063,0.00063,0.010 pitch,0.125,,,,,,,,est 12.6 min
+M-07 helical bore 4.3,MINI,T1 274Z 1/8 1FL,16000,10,0.00063,0.00063,0.010 pitch,0.125,,,,,0.1693,,,pin gauge
+M-07 helical bore 5.3,MINI,T1 274Z 1/8 1FL,16000,10,0.00063,0.00063,0.010 pitch,0.125,,,,,0.2087,,,pin gauge
+M-07 helical bore 6.4,MINI,T1 274Z 1/8 1FL,16000,10,0.00063,0.00063,0.010 pitch,0.125,,,,,0.2520,,,pin gauge
+M-07 helical bore 8,MINI,T1 274Z 1/8 1FL,16000,10,0.00063,0.00063,0.010 pitch,0.125,,,,,0.3150,,,pin gauge
+M-07 c-bore 8 on 4.3,MINI,T1 274Z 1/8 1FL,16000,10,0.00063,0.00063,0.010 pitch,0.125,,,,,0.3150,,,depth 0.197 (v2: no longer 0.005 deep)
+"M-08 cutout rough (3D adaptive, rest from previous ops)",MINI,T2 278Z 1/4 1FL,16000,30,0.00187,0.00122,0.118,0.03,,,,,,,,listen for chip packing in the 0.375 channel; est 49 min
+M-09 cutout finish to onion skin,MINI,T2 278Z 1/4 1FL,16000,35,0.00219,0.00086,full,0.01,,,,,4.000 x 2.750,,,after removing the skin
+onion skin left,MINI,T2 278Z 1/4 1FL,,,,,,,,,,,0.010,,,measure at 4 sides before release
+
+# MINI THICKNESS (after MINI_01; target = measured raw plate - 0.015). Part-local coords from the front-left part corner, clear of features, within mic reach
+check,point,x_in,y_in,measured,target,error,notes
+thickness,1,0.15,1.2,,plate-0.015,,mic
+thickness,2,0.15,2.3,,plate-0.015,,mic
+thickness,3,2.0,2.6,,plate-0.015,,mic
+thickness,4,3.8,2.55,,plate-0.015,,mic
+thickness,5,3.8,1.2,,plate-0.015,,mic
+thickness,6,2.5,1.2,,plate-0.015,,mic if it reaches (0.5 from the notch B back wall)

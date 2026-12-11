@@ -1,4 +1,4 @@
-"""Schemas for `spec/routers/<machine>/{post,machine,tools}.toml`.
+"""Schemas for `spec/machines/<machine>/{post,machine,tools}.toml`.
 
 `post.toml` describes the G-code dialect (header/footer templates, precision, arcs,
 drilling, comments, forbidden codes). Templates are G-code lines with `{token}` fields;
@@ -227,7 +227,9 @@ def load_tools(path: Path) -> ToolLibrary:
 
 
 def router_dir(spec: Path, machine: str) -> Path:
-    path = spec / "routers" / machine
+    from fabcore.config.machines import machine_dir
+
+    path = machine_dir(spec, "router", machine)
     if not path.is_dir():
         raise FileNotFoundError(f"no router machine folder: {path}")
     return path
