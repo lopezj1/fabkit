@@ -288,7 +288,7 @@ def test_restart_recovery(root: Path):
 def test_api_errors(root: Path, tmp_path: Path):
     outside = tmp_path / "outside.toml"
     outside.write_text("", encoding="utf-8", newline="\n")
-    link_file(root / "spec" / "link.toml", outside)
+    linked = link_file(root / "spec" / "link.toml", outside, skip=False)
     (root / "spec" / "notes.txt").write_text("", encoding="utf-8", newline="\n")
     (root / "builds" / "glide" / "v" / "b1").mkdir(parents=True)
 
@@ -299,7 +299,8 @@ def test_api_errors(root: Path, tmp_path: Path):
         return post({"op": "build", "args": {"variant": variant}, "overrides": list(overrides)})
 
     with TestClient(make_app(root)) as client:
-        for variant in ["../outside.toml", str(outside), "spec/link.toml", "spec/nope.toml"]:
+        escapes = ["../outside.toml", str(outside), "spec/nope.toml"]
+        for variant in escapes + (["spec/link.toml"] if linked else []):
             res = build(variant)
             assert res.status_code == 422, variant
             assert "variant" in res.json()["detail"]

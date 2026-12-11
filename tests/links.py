@@ -24,9 +24,13 @@ def link_dir(link: Path, target: Path) -> None:
         _winapi.CreateJunction(str(Path(target).resolve()), str(link))
 
 
-def link_file(link: Path, target: Path) -> None:
-    """`link` → the file `target`; skips the test where symlinks need privileges."""
+def link_file(link: Path, target: Path, *, skip: bool = True) -> bool:
+    """`link` → the file `target`. Where symlinks need privileges, skip the test, or with
+    `skip=False` return False so the test can drop just that case."""
     try:
         link.symlink_to(target)
     except OSError as exc:
-        pytest.skip(f"file symlinks unavailable here ({exc})")
+        if skip:
+            pytest.skip(f"file symlinks unavailable here ({exc})")
+        return False
+    return True
