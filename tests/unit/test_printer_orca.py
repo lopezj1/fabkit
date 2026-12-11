@@ -45,7 +45,9 @@ def make_fake_slicer(folder: Path) -> Path:
 
 @pytest.fixture
 def u1(tmp_path: Path, monkeypatch):
+    monkeypatch.delenv("FABKIT_SLICER", raising=False)
     monkeypatch.delenv("LUREGEN_SLICER", raising=False)
+    monkeypatch.delenv("FABKIT_SLICER_RUNTIME", raising=False)
     monkeypatch.delenv("LUREGEN_SLICER_RUNTIME", raising=False)
     return dataclasses.replace(load_machine(U1), cache_dir=tmp_path / "cache")
 
@@ -76,8 +78,8 @@ def test_missing_binary_gives_clear_error(u1, monkeypatch):
     monkeypatch.setattr(orca, "is_windows", lambda: False)
     with pytest.raises(SlicerError, match=r"OrcaSlicer 2\.5\.1 not found.*AppImage"):
         find_slicer(u1, u1.slicer(), fetch=False)
-    monkeypatch.setenv("LUREGEN_SLICER", "/nonexistent/orca")
-    with pytest.raises(SlicerError, match="LUREGEN_SLICER"):
+    monkeypatch.setenv("FABKIT_SLICER", "/nonexistent/orca")
+    with pytest.raises(SlicerError, match="FABKIT_SLICER"):
         find_slicer(u1, u1.slicer(), fetch=False)
 
 
@@ -124,7 +126,7 @@ def test_windows_runtime_is_host_and_refuses_docker(u1, monkeypatch):
     monkeypatch.setattr(orca, "host_glibc", lambda: None)
     app = u1.slicer()
     assert choose_runtime(u1, app, Path("C:/x/orca-slicer.exe")) == "host"
-    monkeypatch.setenv("LUREGEN_SLICER_RUNTIME", "docker")
+    monkeypatch.setenv("FABKIT_SLICER_RUNTIME", "docker")
     with pytest.raises(SlicerError, match="not supported on Windows"):
         choose_runtime(u1, app)
 
@@ -150,7 +152,7 @@ def test_choose_runtime(u1, monkeypatch):
     with pytest.raises(SlicerError, match="glibc >= 2.38"):
         choose_runtime(u1, app)
     assert choose_runtime(u1, app, Path("/usr/bin/orca-slicer")) == "host"  # native install
-    monkeypatch.setenv("LUREGEN_SLICER_RUNTIME", "host")
+    monkeypatch.setenv("FABKIT_SLICER_RUNTIME", "host")
     assert choose_runtime(u1, app) == "host"
 
 
@@ -173,8 +175,8 @@ def test_slice_rejects_non_stl(u1, tmp_path: Path):
 def test_slice_with_fake_slicer(u1, tmp_path: Path, monkeypatch, windows: bool):
     fake = make_fake_slicer(tmp_path)
     monkeypatch.setattr(orca, "is_windows", lambda: windows)
-    monkeypatch.setenv("LUREGEN_SLICER", str(fake))
-    monkeypatch.setenv("LUREGEN_SLICER_RUNTIME", "host")
+    monkeypatch.setenv("FABKIT_SLICER", str(fake))
+    monkeypatch.setenv("FABKIT_SLICER_RUNTIME", "host")
     stl = tmp_path / "head.stl"
     stl.write_text("solid x\nendsolid x\n", encoding="utf-8", newline="\n")
     result = slice_stl(u1, stl, tmp_path / "out")

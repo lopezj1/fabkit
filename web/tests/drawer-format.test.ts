@@ -38,9 +38,21 @@ test('stamps', () => {
 });
 
 test('cli command from job argv', () => {
-  const argv = ['/usr/bin/python3', '-m', 'luregen', '--progress', 'json', 'build', 'v.toml'];
-  assert.equal(cliCommand([...argv, '--set', 'a.b=1']), 'lure build v.toml --set a.b=1');
-  assert.equal(cliCommand([...argv, '--set', 'name=a b']), `lure build v.toml --set 'name=a b'`);
+  const argv = [
+    '/usr/bin/python3',
+    '-m',
+    'luregen',
+    '--progress',
+    'json',
+    'lure',
+    'build',
+    'v.toml',
+  ];
+  assert.equal(cliCommand([...argv, '--set', 'a.b=1']), 'fab lure build v.toml --set a.b=1');
+  assert.equal(
+    cliCommand([...argv, '--set', 'name=a b']),
+    `fab lure build v.toml --set 'name=a b'`,
+  );
 });
 
 test('job target', () => {

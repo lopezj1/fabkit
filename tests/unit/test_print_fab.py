@@ -1,4 +1,4 @@
-"""`lure fab --format print` (#35, #51): orientation, plan, thumbnails, pause, job wiring.
+"""`fab make --format print` (#35, #51): orientation, plan, thumbnails, pause, job wiring.
 
 CI has no slicer: the job runs against a fake `orca-slicer` that writes Orca-style G-code.
 The real end-to-end slice is an integration test (container runtime OK).
@@ -309,7 +309,7 @@ def test_cli_fab_print(print_build: Path, fake_slicer: Path, monkeypatch):
     from luregen.cli import make_app
 
     monkeypatch.chdir(REPO)
-    res = CliRunner().invoke(make_app(), ["fab", str(print_build), "--format", "print"])
+    res = CliRunner().invoke(make_app(), ["make", str(print_build), "--format", "print"])
     assert res.exit_code == 0, res.output
     assert "body T1 PETG; supports on; interface T0 PLA" in res.output
     assert "fab/print/head.gcode" in res.output and "pause layer 80" in res.output
@@ -324,7 +324,7 @@ def test_real_print_fab_of_the_sample(tmp_path: Path):
     from luregen.cli import make_app
 
     app = make_app()
-    res = CliRunner().invoke(app, ["build", str(SAMPLE), "--out-root", str(tmp_path)])
+    res = CliRunner().invoke(app, ["lure", "build", str(SAMPLE), "--out-root", str(tmp_path)])
     assert res.exit_code == 0, res.output
     build = tmp_path / "glide" / "striper_175_petg" / "latest"
     result = job.run(build.resolve(), REPO / "spec")

@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "luregen",
+    "title": "fabkit",
     "version": "0.1.0"
   },
   "paths": {
@@ -1965,7 +1965,7 @@
           "variant"
         ],
         "title": "BuildArgs",
-        "description": "`lure build VARIANT [--set k=v \u2026]`."
+        "description": "`fab lure build VARIANT [--set k=v \u2026]`."
       },
       "BuildComparison": {
         "properties": {
@@ -2335,7 +2335,7 @@
           "build"
         ],
         "title": "FabArgs",
-        "description": "`lure fab BUILD --format print|cnc [--machine M]`."
+        "description": "`fab make BUILD --format print|cnc [--machine M]`."
       },
       "FabCncJob": {
         "properties": {
@@ -3090,7 +3090,7 @@
           "out"
         ],
         "title": "ProfileArgs",
-        "description": "`lure profile IMAGE --out OUT \u2026`; paths are relative to the data root."
+        "description": "`fab lure profile IMAGE --out OUT \u2026`; paths are relative to the data root."
       },
       "ProfileJob": {
         "properties": {

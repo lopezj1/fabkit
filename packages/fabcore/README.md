@@ -21,7 +21,8 @@ uv sync --package fabcore        # just this package and its dependencies
 |---|---|
 | `fabcore.config` | TOML `extends` layering (`load_layered`), `--set a.b=c` overrides (`apply_overrides`), path-key absolutizing, `ConfigError`; `catalog`: `find_spec_root`, `materials.toml`, `hardware/*.toml` |
 | `fabcore.units` | g ↔ oz, `parse_duration` ("1h 2m 3s" → s) |
-| `fabcore.progress` | `@@progress` / `@@result` lines for job runners (no-ops unless `LUREGEN_PROGRESS=1`) |
+| `fabcore.progress` | `@@progress` / `@@result` lines for job runners (no-ops unless `FABKIT_PROGRESS=1`) |
+| `fabcore.env` | `get("NAME")`: `$FABKIT_NAME`, falling back to the old `$LUREGEN_NAME` for one release (#137) |
 | `fabcore.fab.gcode` | G-code tokenizer and modal interpreter (GRBL 1.1 subset): `parse`, `interpret` → `Motion`/`Dwell`/`ToolChange`/…, arc helpers |
 | `fabcore.fab.router.ir` | the router toolpath IR (below) |
 | `fabcore.fab.router.post_config` | `PostConfig` (post.toml), `MachineConfig` (machine.toml), `ToolLibrary` (tools.toml) |

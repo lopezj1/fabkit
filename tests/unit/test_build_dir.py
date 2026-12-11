@@ -31,6 +31,7 @@ def test_build_then_check_cli(sample_variant: Path, tmp_path: Path):
     res = runner.invoke(
         app,
         [
+            "lure",
             "build",
             str(sample_variant),
             "--out-root",
@@ -40,7 +41,7 @@ def test_build_then_check_cli(sample_variant: Path, tmp_path: Path):
         ],
     )
     assert res.exit_code == 0, res.output
-    res = runner.invoke(app, ["check", str(out / "glide" / "striper_175_petg")])
+    res = runner.invoke(app, ["lure", "check", str(out / "glide" / "striper_175_petg")])
     assert res.exit_code == 0, res.output
     assert "suspend" in res.output and "oz" in res.output
 
@@ -49,6 +50,7 @@ def test_build_reports_config_errors(sample_variant: Path, tmp_path: Path):
     res = CliRunner().invoke(
         make_app(),
         [
+            "lure",
             "build",
             str(sample_variant),
             "--out-root",

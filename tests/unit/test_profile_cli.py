@@ -33,8 +33,8 @@ def write_lure_facing_right(path: Path) -> Path:
 
 
 def keep_artifact(path: Path, name: str) -> None:
-    """Copy a debug image to $LUREGEN_TEST_ARTIFACTS (set in CI) for visual review."""
-    if dest := os.environ.get("LUREGEN_TEST_ARTIFACTS"):
+    """Copy a debug image to $FABKIT_TEST_ARTIFACTS (set in CI) for visual review."""
+    if dest := os.environ.get("FABKIT_TEST_ARTIFACTS"):
         Path(dest).mkdir(parents=True, exist_ok=True)
         shutil.copy(path, Path(dest) / name)
 
@@ -48,7 +48,8 @@ def test_profile_command_with_marker_and_top_view(tmp_path: Path):
     out = tmp_path / "out" / "stations.csv"
 
     result = CliRunner().invoke(
-        make_app(), ["profile", str(side), "-o", str(out), "--top", str(top), "--n-stations", "21"]
+        make_app(),
+        ["lure", "profile", str(side), "-o", str(out), "--top", str(top), "--n-stations", "21"],
     )
     assert result.exit_code == 0, result.output
     assert "ArUco 30 mm marker" in result.output
@@ -65,7 +66,7 @@ def test_profile_command_with_marker_and_top_view(tmp_path: Path):
 def test_profile_command_length_scale_nose_right(tmp_path: Path):
     side = write_lure_facing_right(tmp_path / "side.png")
     out = tmp_path / "stations.csv"
-    args = ["profile", str(side), "-o", str(out), "--length", "175", "--nose", "right"]
+    args = ["lure", "profile", str(side), "-o", str(out), "--length", "175", "--nose", "right"]
     result = CliRunner().invoke(make_app(), args)
     assert result.exit_code == 0, result.output
     table = StationTable.load_csv(out)
@@ -80,14 +81,16 @@ def test_profile_command_length_scale_nose_right(tmp_path: Path):
 
 def test_profile_command_reports_missing_scale(tmp_path: Path):
     side = write_scene(tmp_path / "side.png", marker=False)
-    result = CliRunner().invoke(make_app(), ["profile", str(side), "-o", str(tmp_path / "s.csv")])
+    result = CliRunner().invoke(
+        make_app(), ["lure", "profile", str(side), "-o", str(tmp_path / "s.csv")]
+    )
     assert result.exit_code == 1
     assert "known total length" in result.output
 
 
 def test_profile_command_rejects_bad_choice(tmp_path: Path):
     side = write_scene(tmp_path / "side.png", marker=False)
-    args = ["profile", str(side), "-o", str(tmp_path / "s.csv"), "--scale", "ruler"]
+    args = ["lure", "profile", str(side), "-o", str(tmp_path / "s.csv"), "--scale", "ruler"]
     assert CliRunner().invoke(make_app(), args).exit_code == 2
 
 
@@ -96,7 +99,7 @@ def test_profile_command_paper_scale(tmp_path: Path):
     side = tmp_path / "side.jpg"
     cv2.imwrite(str(side), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
     out = tmp_path / "stations.csv"
-    args = ["profile", str(side), "-o", str(out), "--scale", "paper", "--paper", "letter"]
+    args = ["lure", "profile", str(side), "-o", str(out), "--scale", "paper", "--paper", "letter"]
     result = CliRunner().invoke(make_app(), args)
     assert result.exit_code == 0, result.output
     assert "letter sheet 215.9x279.4 mm" in result.output
@@ -108,6 +111,6 @@ def test_profile_command_paper_scale(tmp_path: Path):
 
 def test_profile_command_rejects_bad_paper(tmp_path: Path):
     side = write_scene(tmp_path / "side.png", marker=False)
-    args = ["profile", str(side), "-o", str(tmp_path / "s.csv"), "--paper", "legal"]
+    args = ["lure", "profile", str(side), "-o", str(tmp_path / "s.csv"), "--paper", "legal"]
     result = CliRunner().invoke(make_app(), args)
     assert result.exit_code == 2

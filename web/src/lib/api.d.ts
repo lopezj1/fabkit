@@ -581,7 +581,7 @@ export interface components {
         };
         /**
          * BuildArgs
-         * @description `lure build VARIANT [--set k=v …]`.
+         * @description `fab lure build VARIANT [--set k=v …]`.
          */
         BuildArgs: {
             /**
@@ -734,7 +734,7 @@ export interface components {
         };
         /**
          * FabArgs
-         * @description `lure fab BUILD --format print|cnc [--machine M]`.
+         * @description `fab make BUILD --format print|cnc [--machine M]`.
          */
         FabArgs: {
             /**
@@ -970,7 +970,7 @@ export interface components {
         };
         /**
          * ProfileArgs
-         * @description `lure profile IMAGE --out OUT …`; paths are relative to the data root.
+         * @description `fab lure profile IMAGE --out OUT …`; paths are relative to the data root.
          */
         ProfileArgs: {
             /** Image */

@@ -133,7 +133,7 @@ def fin_build(tmp_path_factory) -> Path:
     root = tmp_path_factory.mktemp("builds")
     res = CliRunner().invoke(
         make_app(),
-        ["build", str(VARIANT), "--out-root", str(root), "--set", "solver.enabled=false"],
+        ["lure", "build", str(VARIANT), "--out-root", str(root), "--set", "solver.enabled=false"],
     )
     assert res.exit_code in (0, 1), res.output  # DFM may fail an unsolved build
     return (root / "glide" / "glide_2oz_tpu_fin" / "latest").resolve()

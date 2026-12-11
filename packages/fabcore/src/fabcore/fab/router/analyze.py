@@ -1,4 +1,4 @@
-"""Infer post-processor settings from a reference G-code file (`lure analyze-gcode`).
+"""Infer post-processor settings from a reference G-code file (`fab analyze-gcode`).
 
 The result is a proposed `post.toml`: the current config (if any) with every setting the
 sample shows overridden. Header comments that carry job data (design file, stock) become

@@ -1,4 +1,4 @@
-<!-- "Build": POST /api/jobs {op: "build", args: {variant}, overrides} = `lure build <variant>
+<!-- "Build": POST /api/jobs {op: "build", args: {variant}, overrides} = `fab lure build <variant>
      [--set k=v …]`. Overrides are temporary (this run only, never saved). On success the build
      becomes `currentBuild` for the viewers, with links to them. -->
 <script lang="ts">
@@ -24,7 +24,9 @@
   );
   const bad = $derived(overrides.filter((o) => !OVERRIDE_RE.test(o)));
   const command = $derived(
-    ['lure build', variantPath, ...overrides.map((o) => `--set ${JSON.stringify(o)}`)].join(' '),
+    ['fab lure build', variantPath, ...overrides.map((o) => `--set ${JSON.stringify(o)}`)].join(
+      ' ',
+    ),
   );
 
   async function build() {

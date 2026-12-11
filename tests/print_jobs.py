@@ -44,8 +44,8 @@ print("args: " + " ".join(args))
 
 
 def install_fake_slicer(folder: Path, monkeypatch) -> Path:
-    """Write the fake and point `LUREGEN_SLICER` at it (host runtime)."""
+    """Write the fake and point `FABKIT_SLICER` at it (host runtime)."""
     fake = python_launcher(folder, "fake-orca", FAKE_SLICER)
-    monkeypatch.setenv("LUREGEN_SLICER", str(fake))
-    monkeypatch.setenv("LUREGEN_SLICER_RUNTIME", "host")
+    monkeypatch.setenv("FABKIT_SLICER", str(fake))
+    monkeypatch.setenv("FABKIT_SLICER_RUNTIME", "host")
     return fake

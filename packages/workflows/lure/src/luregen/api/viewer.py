@@ -1,7 +1,7 @@
 """Model viewer endpoints (#66): model parts, lazy three-cad-viewer tessellation, sections.
 
 A build's model is every `model/<part>.step` (today `body`; with joints `head` and `tail`),
-with `model/<part>.stl` as its export mesh. Nothing here is written by `lure build`:
+with `model/<part>.stl` as its export mesh. Nothing here is written by `fab lure build`:
 
 - tessellation runs ocp-tessellate on the STEP files on first request (guarded subprocess)
   and caches ocp-tessellate's instanced buffer format, gzipped, under `model/.viewer/`;

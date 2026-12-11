@@ -34,5 +34,5 @@ spec/**/*.bak
 web/node_modules/
 web/dist/
 
-# Test debug artifacts (LUREGEN_TEST_ARTIFACTS, uploaded by CI)
+# Test debug artifacts (FABKIT_TEST_ARTIFACTS, uploaded by CI)
 artifacts/

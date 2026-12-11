@@ -1,5 +1,5 @@
 <!-- Photo → station table: POST /api/uploads?kind=photo, then a `profile` job
-     (`lure profile <photo> --out uploads/profiles/<id>/profile.csv …`), then show the overlay
+     (`fab lure profile <photo> --out uploads/profiles/<id>/profile.csv …`), then show the overlay
      for approval. "Use this profile" points the form at the CSV (profile.source = preset).
      The job has no @@result yet (#74), so the output paths come from the request. -->
 <script lang="ts">
@@ -28,7 +28,7 @@
   );
   const command = $derived(
     [
-      'lure profile <photo> --out uploads/profiles/<id>/profile.csv',
+      'fab lure profile <photo> --out uploads/profiles/<id>/profile.csv',
       `--scale ${scale}`,
       usesPaper && paperArg ? `--paper ${paperArg} --paper-inset-mm ${inset}` : '',
       (scale === 'length' || scale === 'auto') && length ? `--length ${length}` : '',

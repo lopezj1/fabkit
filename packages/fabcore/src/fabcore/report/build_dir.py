@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from fabcore import env
+
 
 @dataclass(frozen=True)
 class GitInfo:
@@ -24,7 +26,7 @@ class GitInfo:
 
 
 def git_info(cwd: Path) -> GitInfo:
-    """Short HEAD sha and dirty flag; falls back to $LUREGEN_GIT_SHA / $LUREGEN_GIT_DIRTY
+    """Short HEAD sha and dirty flag; falls back to $FABKIT_GIT_SHA / $FABKIT_GIT_DIRTY
     (set in images built without .git), then to "nogit"."""
 
     def run(*args: str) -> str:
@@ -36,8 +38,8 @@ def git_info(cwd: Path) -> GitInfo:
         sha = run("rev-parse", "--short=7", "HEAD")
         dirty = bool(run("status", "--porcelain", "--untracked-files=no"))
     except (subprocess.CalledProcessError, FileNotFoundError):
-        sha = os.environ.get("LUREGEN_GIT_SHA", "").strip()[:7] or "nogit"
-        dirty = os.environ.get("LUREGEN_GIT_DIRTY", "").strip().lower() in {"1", "true", "yes"}
+        sha = (env.get("GIT_SHA") or "").strip()[:7] or "nogit"
+        dirty = (env.get("GIT_DIRTY") or "").strip().lower() in {"1", "true", "yes"}
         return GitInfo(sha=sha, dirty=dirty)
     return GitInfo(sha=sha, dirty=dirty)
 

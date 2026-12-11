@@ -101,7 +101,7 @@ def test_ts_reader_matches_encoder(tmp_path: Path):
     assert cases[-1]["pauses"] == 1
     (tmp_path / "cases.json").write_text(json.dumps(cases), encoding="utf-8", newline="\n")
 
-    env = {**os.environ, "LUREGEN_READER_CASES": str(tmp_path / "cases.json")}
+    env = {**os.environ, "FABKIT_READER_CASES": str(tmp_path / "cases.json")}
     res = subprocess.run(
         [NODE, "--experimental-strip-types", "--no-warnings", "--test", str(TEST)],
         capture_output=True,
@@ -179,7 +179,7 @@ def test_ts_cnc_model(tmp_path: Path):
             }
         )
     (tmp_path / "cnc.json").write_text(json.dumps(cases), encoding="utf-8", newline="\n")
-    env = {**os.environ, "LUREGEN_CNC_CASES": str(tmp_path / "cnc.json")}
+    env = {**os.environ, "FABKIT_CNC_CASES": str(tmp_path / "cnc.json")}
     res = subprocess.run(
         [NODE, "--experimental-strip-types", "--no-warnings", "--test", str(CNC_TEST)],
         capture_output=True,

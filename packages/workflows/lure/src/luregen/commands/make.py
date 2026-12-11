@@ -10,8 +10,8 @@ class Format(StrEnum):
 
 
 def register(app: typer.Typer) -> None:
-    @app.command("fab")
-    def fab(
+    @app.command("make")
+    def make(
         build: Path = typer.Argument(..., help="Build folder (or its `latest` link)."),
         format: Format = typer.Option(
             ..., "--format", help="print → a printer, cnc → a router (spec/machines)."
@@ -26,7 +26,7 @@ def register(app: typer.Typer) -> None:
             "A CNC build prints its printed parts (the TPU fin).",
         ),
     ) -> None:
-        """Generate manufacturing output (G-code) for a build."""
+        """Generate manufacturing output (G-code) for a build folder (was `fab make`)."""
         if format == Format.cnc:
             if parts:
                 typer.echo("--parts applies to --format print", err=True)

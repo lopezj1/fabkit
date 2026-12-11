@@ -40,7 +40,7 @@ def test_progress_line_format(monkeypatch, capsys):
 
 def test_progress_json_flag_sets_env(monkeypatch, tmp_path: Path):
     monkeypatch.delenv(progress.ENV, raising=False)
-    CliRunner().invoke(make_app(), ["--progress", "json", "check", str(tmp_path)])
+    CliRunner().invoke(make_app(), ["--progress", "json", "lure", "check", str(tmp_path)])
     assert os.environ.get(progress.ENV) == "1"
     bad = CliRunner().invoke(make_app(), ["--progress", "xml", "check", str(tmp_path)])
     assert bad.exit_code == 2
@@ -49,7 +49,16 @@ def test_progress_json_flag_sets_env(monkeypatch, tmp_path: Path):
 @pytest.mark.slow
 def test_build_emits_stages_and_result_via_python_m(sample_variant: Path, tmp_path: Path):
     env = {k: v for k, v in os.environ.items() if k != progress.ENV}
-    cmd = [sys.executable, "-m", "luregen", "--progress", "json", "build", str(sample_variant)]
+    cmd = [
+        sys.executable,
+        "-m",
+        "luregen",
+        "--progress",
+        "json",
+        "lure",
+        "build",
+        str(sample_variant),
+    ]
     cnc = ["--set", "process.method=cnc", "--set", "process.material=basswood"]  # faster
     proc = subprocess.run(
         [*cmd, *cnc, "--out-root", str(tmp_path)],
@@ -81,11 +90,13 @@ def test_build_emits_stages_and_result_via_python_m(sample_variant: Path, tmp_pa
 
 def test_git_info_env_fallback(monkeypatch, tmp_path: Path):
     monkeypatch.setenv("PATH", str(tmp_path))  # no git binary
+    monkeypatch.delenv("FABKIT_GIT_SHA", raising=False)
     monkeypatch.delenv("LUREGEN_GIT_SHA", raising=False)
+    monkeypatch.delenv("FABKIT_GIT_DIRTY", raising=False)
     monkeypatch.delenv("LUREGEN_GIT_DIRTY", raising=False)
     assert git_info(tmp_path) == GitInfo(sha="nogit", dirty=False)
-    monkeypatch.setenv("LUREGEN_GIT_SHA", "0123456789abcdef")
-    monkeypatch.setenv("LUREGEN_GIT_DIRTY", "1")
+    monkeypatch.setenv("FABKIT_GIT_SHA", "0123456789abcdef")
+    monkeypatch.setenv("FABKIT_GIT_DIRTY", "1")
     info = git_info(tmp_path)
     assert (info.sha, info.dirty) == ("0123456", True)
 
@@ -101,7 +112,15 @@ def test_profile_emits_result_with_root_relative_paths(monkeypatch, tmp_path: Pa
     cv2.imwrite(str(tmp_path / "uploads" / "side.png"), scene.render())
     monkeypatch.chdir(tmp_path)  # API jobs run with cwd = data root
     monkeypatch.setenv(progress.ENV, "1")
-    args = ["profile", "uploads/side.png", "-o", "uploads/p/stations.csv", "--length", "175"]
+    args = [
+        "lure",
+        "profile",
+        "uploads/side.png",
+        "-o",
+        "uploads/p/stations.csv",
+        "--length",
+        "175",
+    ]
     res = CliRunner().invoke(make_app(), args)
     assert res.exit_code == 0, res.output
     (result,) = parse(capsys.readouterr().err + res.stderr, "@@result ")

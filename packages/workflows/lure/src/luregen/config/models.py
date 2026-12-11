@@ -30,7 +30,7 @@ class SizeConfig(Strict):
         None,
         ge=100,
         le=250,
-        description="Length solved from target_weight_oz (written by `lure build`).",
+        description="Length solved from target_weight_oz (written by `fab lure build`).",
     )
 
     @model_validator(mode="after")
@@ -253,7 +253,7 @@ class InternalsConfig(Strict):
 
 
 class SolverConfig(Strict):
-    """Balance solver (F4). `lure build` writes `solved = true` and the solved knob values
+    """Balance solver (F4). `fab lure build` writes `solved = true` and the solved knob values
     into resolved.toml, so rebuilding it reproduces the lure without solving again; pass
     `--set solver.solved=false` to solve again."""
 
@@ -528,7 +528,7 @@ class CncConfig(Strict):
 
 
 class PrintConfig(Strict):
-    """Print fab (`lure fab --format print`): filament slots, supports, pause (#35, #51).
+    """Print fab (`fab make --format print`): filament slots, supports, pause (#35, #51).
 
     Slots are the tools of spec/machines/<machine>/machine.toml `[[filaments]]`.
     """

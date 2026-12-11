@@ -1,4 +1,4 @@
-"""`lure fab --format print`: a print build folder → sliced, paused, verified G-code (#35, #51).
+"""`fab make --format print`: a print build folder → sliced, paused, verified G-code (#35, #51).
 
 Reads only the build folder (resolved.toml, report.json, model/<part>.stl) plus the
 printer's spec folder (machine.toml, flattened profiles, reference/). Writes `<build>/fab/print/`:
@@ -12,7 +12,7 @@ printer's spec folder (machine.toml, flattened profiles, reference/). Writes `<b
   interface grams, tool changes, layers, pause layer/Z, thumbnails and the reference diff
 
 Parts: a print build prints head, tail and (if any) the fin; a CNC build only its printed
-parts (the fin), so `lure fab <cnc build> --format print` makes the fin's G-code. `parts`
+parts (the fin), so `fab make <cnc build> --format print` makes the fin's G-code. `parts`
 (`--parts`) picks a subset.
 """
 

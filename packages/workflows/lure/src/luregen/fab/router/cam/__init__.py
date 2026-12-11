@@ -7,6 +7,6 @@
 - `heightmap`: alias of `fabcore.fab.router.heightmap` (z-buffer heightmaps, flat/ball
   drop-cutter dilations), moved there with the simulation (#139).
 - `ops3d`: z-level roughing and parallel raster finishing on those heightmaps (#42).
-- `job`: `lure fab --format cnc` from a build folder: plan, post, split by tool, verify,
+- `job`: `fab make --format cnc` from a build folder: plan, post, split by tool, verify,
   simulate against the halves and write the setup sheet (#43).
 """

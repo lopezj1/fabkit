@@ -1,6 +1,6 @@
 """Balance a family build: knob registry for print, the solver problem, and the report block.
 
-`balance_build(cfg, table, envelope, family, emit)` is what `lure build` calls instead of
+`balance_build(cfg, table, envelope, family, emit)` is what `fab lure build` calls instead of
 `family.build(...)`. It
 
 1. sets the nominal trim putty fill (half the pocket capacity) when unset;

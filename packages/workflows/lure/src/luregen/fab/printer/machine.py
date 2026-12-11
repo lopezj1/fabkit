@@ -130,7 +130,7 @@ class PrinterMachine:
                 return default
         raise MachineConfigError(
             f"{self.name}: no {material} filament profile in {folder}; add it under "
-            f"[apps.{self.slicer(key).key}.profiles.filaments] and run `lure sync-profiles`"
+            f"[apps.{self.slicer(key).key}.profiles.filaments] and run `fab sync-profiles`"
         )
 
     def slicer(self, key: str | None = None) -> SlicerApp:

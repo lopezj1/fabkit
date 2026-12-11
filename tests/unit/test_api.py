@@ -17,7 +17,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 def test_health(monkeypatch):
-    monkeypatch.setenv("LUREGEN_GIT_SHA", "abc1234")
+    monkeypatch.setenv("FABKIT_GIT_SHA", "abc1234")
     client = TestClient(create_app(REPO))
     body = client.get("/api/health").json()
     assert body["status"] == "ok"
@@ -46,6 +46,6 @@ def test_dump_openapi(tmp_path: Path):
 
 
 def test_committed_openapi_is_current(tmp_path: Path):
-    """web/openapi.json must match the app (regenerate with `lure serve --dump-openapi`)."""
+    """web/openapi.json must match the app (regenerate with `fab serve --dump-openapi`)."""
     committed = json.loads((REPO / "web" / "openapi.json").read_text(encoding="utf-8"))
     assert committed == create_app(tmp_path).openapi()

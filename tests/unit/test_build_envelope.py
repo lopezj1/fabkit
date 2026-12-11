@@ -27,7 +27,7 @@ SAMPLE = Path(__file__).resolve().parents[2] / "spec/designs/glide/variants/stri
 
 
 def run_build(variant: Path, out: Path, *sets: str):
-    args = ["build", str(variant), "--out-root", str(out)]
+    args = ["lure", "build", str(variant), "--out-root", str(out)]
     for s in sets:
         args += ["--set", s]
     return CliRunner().invoke(make_app(), args)

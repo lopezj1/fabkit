@@ -3,8 +3,8 @@
  *
  * `tests/unit/test_toolpath_reader_ts.py` encodes fixtures, writes the expected values as
  * JSON, and runs `node --test web/tests/toolpath-reader.test.ts` with
- * LUREGEN_READER_CASES=<cases.json> (Node >= 22.18 strips the types itself).
- * Optional: LUREGEN_READER_PERF=<file.bin> times parsing plus the print buffers on a big file.
+ * FABKIT_READER_CASES=<cases.json> (Node >= 22.18 strips the types itself).
+ * Optional: FABKIT_READER_PERF=<file.bin> times parsing plus the print buffers on a big file.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -30,7 +30,7 @@ interface Case {
   pauses: number;
 }
 
-const casesFile = process.env.LUREGEN_READER_CASES;
+const casesFile = process.env.FABKIT_READER_CASES;
 
 test('reader matches the Python encoder', { skip: !casesFile }, () => {
   const cases = JSON.parse(readFileSync(casesFile!, 'utf8')) as Case[];
@@ -104,7 +104,7 @@ test('reader rejects bad files', () => {
   assert.throws(() => readToolpath(v2), /unsupported toolpath version 2/);
 });
 
-const perfFile = process.env.LUREGEN_READER_PERF;
+const perfFile = process.env.FABKIT_READER_PERF;
 
 test('perf: parse and build print buffers', { skip: !perfFile }, () => {
   const file = readFileSync(perfFile!);

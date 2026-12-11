@@ -1,6 +1,6 @@
 <!-- Build history per variant (GET /api/builds?family=&variant=) with report summaries; picking a
      build makes it `currentBuild` (Model/Print tabs follow). Shows its downloads, runs
-     `lure fab <build> --format print|cnc` as jobs, and compares two builds. -->
+     `fab make <build> --format print|cnc` as jobs, and compares two builds. -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import { api } from '../client';
@@ -94,7 +94,7 @@
   </div>
   {#if error}<small class="error-text">{error}</small>{/if}
   {#if !builds.length && !error}
-    <p><small>No builds yet (<code>lure build &lt;variant&gt;</code>).</small></p>
+    <p><small>No builds yet (<code>fab lure build &lt;variant&gt;</code>).</small></p>
   {:else}
     <div class="scroll">
       <table class="compact" data-testid="build-history">
@@ -190,7 +190,7 @@
         <button
           type="button"
           class="mini"
-          title={`lure fab ${current.path} --format print`}
+          title={`fab make ${current.path} --format print`}
           onclick={() => fab(current!, 'print')}
         >
           fab print
@@ -198,7 +198,7 @@
         <button
           type="button"
           class="mini"
-          title={`lure fab ${current.path} --format cnc`}
+          title={`fab make ${current.path} --format cnc`}
           onclick={() => fab(current!, 'cnc')}
         >
           fab cnc

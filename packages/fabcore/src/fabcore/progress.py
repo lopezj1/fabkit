@@ -1,6 +1,7 @@
-"""Machine-readable progress for job runners (`lure --progress json …`).
+"""Machine-readable progress for job runners (`fab --progress json …`).
 
-With `LUREGEN_PROGRESS=1`, commands print one-line JSON events to stderr:
+With `FABKIT_PROGRESS=1` (or the old `LUREGEN_PROGRESS=1`, see `fabcore.env`), commands
+print one-line JSON events to stderr:
 
     @@progress {"stage": "envelope", "frac": 0.5, "msg": "lofting"}
     @@result {"build_dir": "builds/glide/v/20260101-120000-abc1234"}
@@ -9,18 +10,19 @@ Without it, both functions are no-ops, so commands can call them unconditionally
 """
 
 import json
-import os
 import sys
 from pathlib import PurePath
 from typing import Any
 
-ENV = "LUREGEN_PROGRESS"
+from fabcore import env
+
+ENV = env.name("PROGRESS")
 PROGRESS_PREFIX = "@@progress "
 RESULT_PREFIX = "@@result "
 
 
 def enabled() -> bool:
-    return os.environ.get(ENV) == "1"
+    return env.get("PROGRESS") == "1"
 
 
 def _plain(value: Any) -> str:

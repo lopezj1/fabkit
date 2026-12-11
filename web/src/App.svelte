@@ -56,7 +56,7 @@
 
 <div class="app">
   <header class="topbar">
-    <strong class="brand">Lure generator</strong>
+    <strong class="brand">fabkit</strong>
     <VariantPicker />
     {#if $currentBuild}
       <button
