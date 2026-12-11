@@ -34,7 +34,8 @@ class ProfileSet:
 
 @dataclass(frozen=True)
 class SlicerApp:
-    """One pinned slicer build: where its profiles and AppImage come from."""
+    """One pinned slicer build: where its profiles and its Linux AppImage / Windows portable
+    zip come from."""
 
     key: str
     label: str
@@ -48,10 +49,20 @@ class SlicerApp:
     min_glibc: str = "0"
     # Keys removed while flattening, to work around CLI bugs of this app.
     drop_keys: tuple[str, ...] = ()
+    # Windows build (#148): the portable zip and the CLI executable inside it.
+    windows_zip_url: str | None = None
+    windows_exe: str | None = None
+    # Keys removed from the loaded profiles at slice time on Windows only, to work around
+    # crashes of the Windows build (copies in the slice's work folder; spec/ is untouched).
+    windows_drop_keys: tuple[str, ...] = ()
 
     @property
     def appimage_name(self) -> str:
         return self.appimage_url.rsplit("/", 1)[-1]
+
+    @property
+    def windows_zip_name(self) -> str | None:
+        return self.windows_zip_url.rsplit("/", 1)[-1] if self.windows_zip_url else None
 
 
 @dataclass(frozen=True)
@@ -113,7 +124,7 @@ class PrinterMachine:
             return extra
         default = folder / "filament.json"
         if default.is_file():
-            ftype = json.loads(default.read_text()).get("filament_type")
+            ftype = json.loads(default.read_text(encoding="utf-8")).get("filament_type")
             types = ftype if isinstance(ftype, list) else [ftype]
             if material in types:
                 return default
@@ -142,7 +153,7 @@ def load_machine(path: Path) -> PrinterMachine:
     toml_path = path / "machine.toml" if path.is_dir() else path
     if not toml_path.is_file():
         raise MachineConfigError(f"machine.toml not found: {toml_path}")
-    data = tomllib.loads(toml_path.read_text())
+    data = tomllib.loads(toml_path.read_text(encoding="utf-8"))
     try:
         apps = {
             key: SlicerApp(
@@ -156,6 +167,9 @@ def load_machine(path: Path) -> PrinterMachine:
                 profiles=ProfileSet(**entry["profiles"]),
                 drop_keys=tuple(entry.get("drop_keys", ())),
                 min_glibc=str(entry.get("min_glibc", "0")),
+                windows_zip_url=entry.get("windows_zip_url"),
+                windows_exe=entry.get("windows_exe"),
+                windows_drop_keys=tuple(entry.get("windows_drop_keys", ())),
             )
             for key, entry in data["apps"].items()
         }

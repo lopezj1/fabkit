@@ -119,7 +119,7 @@ def _split_start_end(body: list[str]) -> tuple[list[str], list[str]]:
 
 
 def parse_gcode(path: Path) -> GcodeSummary:
-    text = Path(path).read_text(errors="replace")
+    text = Path(path).read_text(errors="replace", encoding="utf-8")
     lines = text.splitlines()
     summary = GcodeSummary(path=str(path))
 
