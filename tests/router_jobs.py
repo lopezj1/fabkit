@@ -3,7 +3,7 @@
 import math
 from pathlib import Path
 
-from luregen.fab.router.ir import (
+from fabcore.fab.router.ir import (
     Arc,
     Comment,
     Drill,
@@ -14,7 +14,7 @@ from luregen.fab.router.ir import (
     Rapid,
     Setup,
 )
-from luregen.fab.router.post_config import (
+from fabcore.fab.router.post_config import (
     MachineConfig,
     PostConfig,
     ToolLibrary,

@@ -11,12 +11,9 @@ from dataclasses import replace
 import numpy as np
 import pytest
 import trimesh
-from router_jobs import GOLDEN, JOBS, ROUTER, shapeoko
 
-from luregen.fab.router import feeds as fd
-from luregen.fab.router.cam import ops3d
-from luregen.fab.router.cam import setups as st
-from luregen.fab.router.cam.heightmap import (
+from fabcore.fab.router import feeds as fd
+from fabcore.fab.router.heightmap import (
     Cutter,
     Grid,
     dilate_ball,
@@ -26,11 +23,14 @@ from luregen.fab.router.cam.heightmap import (
     tapered_ball_height,
     tip_surface,
 )
+from fabcore.fab.router.post import post_program
+from fabcore.fab.router.sim import Heightmap, simulate, simulate_fast
+from luregen.fab.router.cam import ops3d
+from luregen.fab.router.cam import setups as st
 from luregen.fab.router.cam.job import setup_sheet, write_programs
 from luregen.fab.router.cam.ops2d import Cut
-from luregen.fab.router.post import post_program
-from luregen.fab.router.sim import Heightmap, simulate, simulate_fast
 from luregen.geometry import cnc_halves as ch
+from router_jobs import GOLDEN, JOBS, ROUTER, shapeoko
 
 # --- heightmap primitives ---------------------------------------------------------------
 
@@ -243,7 +243,10 @@ def test_setup2_golden_and_verified(tmp_path, split):
         if os.environ.get("UPDATE_GOLDEN"):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
-        assert text == path.read_text(), f"{path.name} changed; UPDATE_GOLDEN=1 if intended"
+        # bytes, not text: line endings and encoding are part of the golden (#139)
+        assert (tmp_path / f.path).read_bytes() == path.read_bytes(), (
+            f"{path.name} changed; UPDATE_GOLDEN=1 if intended"
+        )
     # run order inside setup 2: roughing and cut-out (1/8in flat), then the finish
     ops = [op for f in files for op in f.operations]
     assert ops == [

@@ -8,9 +8,8 @@ import numpy as np
 import pytest
 from typer.testing import CliRunner
 
-from luregen.cli import make_app
-from luregen.fab.gcode import PLANE_AXES, Motion, interpret, parse
-from luregen.viewer.binfmt import (
+from fabcore.fab.gcode import PLANE_AXES, Motion, interpret, parse
+from fabcore.viewer.binfmt import (
     ENCODER_REVISION,
     MAGIC,
     ToolpathFormatError,
@@ -21,7 +20,7 @@ from luregen.viewer.binfmt import (
     read_file_header,
     read_header,
 )
-from luregen.viewer.toolpath import (
+from fabcore.viewer.toolpath import (
     EXTRUDE,
     FEED,
     JUMP,
@@ -34,6 +33,7 @@ from luregen.viewer.toolpath import (
     extract_cnc,
     extract_print,
 )
+from luregen.cli import make_app
 
 FIXTURES = Path(__file__).parent / "fixtures"
 REPO = Path(__file__).resolve().parents[2]

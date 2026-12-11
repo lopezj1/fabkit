@@ -9,8 +9,8 @@ pytest.importorskip("fastapi", reason="needs the `web` dependency group")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from fabcore.viewer.binfmt import decode  # noqa: E402
 from luregen.api.app import create_app  # noqa: E402
-from luregen.viewer.binfmt import decode  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures"
 MULTI = FIXTURES / "orca_u1_multimaterial_excerpt.gcode"

@@ -25,9 +25,12 @@ ENV UV_PYTHON_INSTALL_DIR=/opt/python \
     UV_LINK_MODE=copy
 WORKDIR /app
 COPY pyproject.toml uv.lock .python-version README.md ./
+# uv workspace (#139): members' metadata first, so the dependency layer caches.
+COPY packages/fabcore/pyproject.toml packages/fabcore/README.md packages/fabcore/
+COPY packages/workflows/lure/pyproject.toml packages/workflows/lure/
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev --group web --no-install-project
-COPY src/ src/
+    uv sync --frozen --no-dev --group web --no-install-workspace
+COPY packages/ packages/
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --group web --no-editable
 
@@ -91,7 +94,7 @@ FROM base AS test
 COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock .python-version README.md ./
-COPY src/ src/
+COPY packages/ packages/
 COPY tests/ tests/
 COPY spec/ spec/
 RUN --mount=type=cache,target=/root/.cache/uv \

@@ -12,7 +12,6 @@ from pathlib import Path
 import numpy as np
 import pytest
 import trimesh
-from print_jobs import install_fake_slicer
 
 from luregen.config import load_config
 from luregen.fab.printer import job, thumbnails
@@ -22,6 +21,7 @@ from luregen.fab.printer.orient import bed_center, orient_mesh, upright_transfor
 from luregen.fab.printer.plan import PlanError, plan_job, supports_needed
 from luregen.fab.printer.verify import count_tool_changes, parse_gcode
 from luregen.report.build_dir import create_build_dir
+from print_jobs import install_fake_slicer
 
 REPO = Path(__file__).resolve().parents[2]
 U1 = REPO / "spec" / "printers" / "snapmaker_u1"

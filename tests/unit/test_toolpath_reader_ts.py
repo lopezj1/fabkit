@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from luregen.viewer.binfmt import decode, encode_file
+from fabcore.viewer.binfmt import decode, encode_file
 
 REPO = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).parent / "fixtures"

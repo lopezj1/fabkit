@@ -184,9 +184,8 @@ def test_fin_mass_inputs_use_tpu_density(cfg, table):
 
 @pytest.mark.slow
 def test_print_fab_slices_the_fin_in_tpu_flat(fin_build: Path, tmp_path: Path, monkeypatch):
-    from print_jobs import install_fake_slicer
-
     from luregen.fab.printer import job
+    from print_jobs import install_fake_slicer
 
     install_fake_slicer(tmp_path, monkeypatch)
     res = job.run(fin_build, REPO / "spec", parts=["fin"])

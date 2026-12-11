@@ -1,0 +1,21 @@
+[project]
+name = "fabcore"
+version = "0.1.0"
+description = "Machine-independent fabrication core: config layering, units, router IR, post, sim/verify, G-code analysis"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+# Light dependencies only: no CAD kernel, no image stack, no slicer (#139).
+dependencies = [
+    "numpy>=2.3,<3",
+    "scipy>=1.15,<2",
+    "pydantic>=2.9,<3",
+    "tomli-w>=1.1,<2",
+]
+
+[project.optional-dependencies]
+# `fabcore.fab.router.sim.save_png` (gouge/leftover map); imported lazily.
+plot = ["matplotlib>=3.9,<4"]
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"

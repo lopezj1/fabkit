@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from luregen import progress
+from fabcore import progress
 from luregen.cli import make_app
 from luregen.report.build_dir import GitInfo, git_info
 

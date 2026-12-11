@@ -8,14 +8,19 @@ A local web app (`lure serve`) edits configs, shows the model with sections, pre
 
 ## Architecture rules
 
-- **`spec/` is data, `src/` is behavior.** Anything tuned between builds (dimensions, weights, densities, targets, machines, tools, feeds) is TOML/CSV/JSON in `spec/`. Python only knows how to build a lure family or drive a machine type.
+- **`spec/` is data, `packages/` is behavior.** Anything tuned between builds (dimensions, weights, densities, targets, machines, tools, feeds) is TOML/CSV/JSON in `spec/`. Python only knows how to build a lure family or drive a machine type.
   - `spec/designs/<family>/{family.toml, profiles/, variants/}`: a variant is a buildable config.
   - `spec/printers/<machine>/`, `spec/routers/<machine>/`: machine.toml, flattened slicer profiles or post.toml/tools/feeds, `reference/` sample G-code.
   - `spec/hardware/*.toml` (measured [min, max] masses, referenced by id), `spec/materials.toml`.
 - **Config layering:** `spec/designs/_common.toml` ← `family.toml` ← variant ← CLI `--set a.b=c`. Every build writes `resolved.toml`.
-- **Package `src/luregen/`:** `config/`, `profile/`, `families/` (one module per bait family behind a Protocol), `geometry/`, `physics/`, `dfm/`, `fab/{printer,router}/`, `report/`, `commands/`, `cli.py`, `api/` (web), `progress.py`.
-- **CLI subcommands self-register:** each is a module in `src/luregen/commands/` exposing `register(app)`. Add a module and never edit `cli.py`. Import heavy libraries inside the command function.
+- **uv workspace (#139):** the root `pyproject.toml` is a virtual workspace root (tool config, dependency groups); members live under `packages/`.
+  - `packages/fabcore/` (`fabcore`): the machine-independent core, light deps only (numpy, scipy, pydantic, tomli-w): `config/` (layering, overrides, catalogs), `units`, `progress`, `fab/gcode`, `fab/router/{ir,post,post_config,feeds,verify,sim,heightmap,analyze}`, `viewer/{toolpath,binfmt}`, `report/build_dir` (stamps). It never imports a workflow; `tests/unit/test_fabcore_isolation.py` enforces it. Contracts are documented in `packages/fabcore/README.md`.
+  - `packages/workflows/lure/` (`luregen`, CLI `lure`): `config/` (`LureConfig`, lure path keys), `profile/`, `families/` (one module per bait family behind a Protocol), `geometry/`, `physics/`, `dfm/`, `fab/printer/`, `fab/router/cam/` (lure CAM ops and job), `report/`, `commands/`, `cli.py`, `api/` (web). Heavy deps (build123d/OCP, OpenCV, shapely, trimesh, Orca) live here.
+  - The old `luregen.*` paths of moved modules (`luregen.fab.router.post`, `luregen.viewer.binfmt`, `luregen.progress`, …) are `sys.modules` aliases of the fabcore modules. New code imports `fabcore` directly.
+  - `uv sync` installs everything (default groups `dev` + `lure`); `uv sync --no-group lure` or `uv sync --package fabcore` installs fabcore's deps only.
+- **CLI subcommands self-register:** each is a module in `packages/workflows/lure/src/luregen/commands/` exposing `register(app)`. Add a module and never edit `cli.py`. Import heavy libraries inside the command function.
 - **Contracts:**
+  - Router IR `fabcore.fab.router.ir` (`Program` → `Setup`, `Tool`s, `Operation`s of moves): what CAM produces and every post consumes.
   - `luregen.profile.table.StationTable`: nose and tail tips plus interior stations `x, center_z, v_radius, half_width`, with a CSV v1 format. Produced by F1, consumed by F2.
   - `luregen.config.LureConfig`: a resolved config is self-contained (`resolved.toml` reloads without the catalogs).
 - **Coordinates:** x from the nose tip (0) toward the tail, z up (0 = horizontal axis through the nose tip), y lateral with the body symmetric about y = 0. Lengths in mm, mass in g (reports also show oz), densities in g/cm³.
@@ -25,7 +30,7 @@ A local web app (`lure serve`) edits configs, shows the model with sections, pre
 
 - **The backend owns all logic.** The browser only edits and displays. It receives JSON or binary arrays, never TOML or raw G-code to parse: there is one G-code parser (Python) and it feeds both viewers.
 - **Every UI action maps to a CLI command**, so it's reproducible from the terminal. Jobs run `python -m luregen --progress json <cmd> …` as subprocesses.
-- **Progress protocol:** with `--progress json` (env `LUREGEN_PROGRESS=1`), commands print `@@progress {"stage", "frac", "msg"}` and `@@result {…}` lines to stderr through `luregen.progress.emit(...)` / `result(...)`. Both are no-ops otherwise, so call them unconditionally.
+- **Progress protocol:** with `--progress json` (env `LUREGEN_PROGRESS=1`), commands print `@@progress {"stage", "frac", "msg"}` and `@@result {…}` lines to stderr through `fabcore.progress.emit(...)` / `result(...)`. Both are no-ops otherwise, so call them unconditionally.
 - **API:** `luregen.api.app.create_app(root)` is the FastAPI factory. Add routes as an `APIRouter` included under `/api` before the static mount (the SPA at `/` is mounted last). Import FastAPI only under `luregen/api/`; the CLI must work without the `web` group.
 - **Types:** after changing the API, run `uv run lure serve --dump-openapi web/openapi.json` and `npm run gen:api` and commit both (CI diff-checks them).
 - **Frontend:** Vite + Svelte 5 + TypeScript (no SvelteKit), Pico CSS, our own grouped parameter editor driven by the form schema's `x-*` hints (tabs, basic/advanced, tables; see `luregen.api.formschema` R10–R12; @sjsf/form stays installed but is no longer used). Cards share one grid (nested objects and tables are cards of their own), and labels show the field's pydantic `description` as a hover/focus tooltip, so every config field needs a one-line description (a test enforces it), three-cad-viewer for the model, our own three.js renderers for G-code. `three` has exactly one version, equal to three-cad-viewer's, and is deduped (`resolve.dedupe` and an npm `overrides` entry).
@@ -83,7 +88,7 @@ Python 3.13 via uv. Node 24 and npm live in `~/.local/bin` on the dev host (no s
   5. F6b, F7 end-to-end, F8
 - The orchestrating session creates the worktrees (naming above) and gives each agent its absolute worktree path. Agents work only inside that path.
 - **Don't touch shared files on a feature branch:**
-  - `pyproject.toml`/`uv.lock`, `web/package.json`/`web/package-lock.json`: all dependencies are pinned in F0 and W0. If one is truly missing, stop and report back instead of adding it.
+  - `pyproject.toml` (root and `packages/*/pyproject.toml`)/`uv.lock`, `web/package.json`/`web/package-lock.json`: all dependencies are pinned in F0 and W0. If one is truly missing, stop and report back instead of adding it.
   - `cli.py`: add a `commands/` module instead.
   - Another feature's modules.
   - The contracts above: change those only in their own feature's PR, and announce it on the epic.

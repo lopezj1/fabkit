@@ -3,12 +3,12 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from router_jobs import GOLDEN, JOBS, pocket_moves, shapeoko
 
-from luregen.fab.router.ir import Operation, Program, Setup
-from luregen.fab.router.post import post_program
-from luregen.fab.router.sim import Heightmap, ToolShape, compare, save_png, simulate
-from luregen.fab.router.verify import verify
+from fabcore.fab.router.ir import Operation, Program, Setup
+from fabcore.fab.router.post import post_program
+from fabcore.fab.router.sim import Heightmap, ToolShape, compare, save_png, simulate
+from fabcore.fab.router.verify import verify
+from router_jobs import GOLDEN, JOBS, pocket_moves, shapeoko
 
 
 def _clean() -> str:
