@@ -1,6 +1,7 @@
 import json
 import os
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -25,6 +26,7 @@ from luregen.api.jobs import (  # noqa: E402
 )
 
 REPO = Path(__file__).resolve().parents[2]
+WINDOWS = sys.platform == "win32"
 
 # Fake jobs: a `build` request for spec/<name>.toml runs SCRIPTS[name] with `python -c`.
 _PRE = "import json, os, signal, sys, time\n"
@@ -36,7 +38,8 @@ SCRIPTS = {
     + "print('@@progress {bad json', file=sys.stderr, flush=True)\n"
     + "print('@@result ' + json.dumps({'build_dir': 'builds/x'}), file=sys.stderr)\n",
     "fail": _PRE + "print('config error: nope', file=sys.stderr)\nsys.exit(3)\n",
-    "segv": _PRE + "os.kill(os.getpid(), signal.SIGSEGV)\n",
+    # A real access violation: SIGSEGV on POSIX, exit code 0xC0000005 on Windows.
+    "segv": _PRE + "import faulthandler\nfaulthandler._read_null()\n",
     "sleep": _PRE + _P.format("{'stage': 'wait'}") + "time.sleep(60)\n",
     "stubborn": _PRE
     + "signal.signal(signal.SIGTERM, signal.SIG_IGN)\n"
@@ -177,8 +180,12 @@ def test_segfault_is_isolated(root: Path):
         assert client.get("/api/health").status_code == 200
         after = wait(client, submit(client, "ok"))
     assert job["status"] == "failed"
-    assert job["returncode"] == -11
-    assert job["error"].startswith("killed by signal SIGSEGV")
+    if WINDOWS:
+        assert job["returncode"] == 0xC0000005
+        assert job["error"].startswith("crashed (0xC0000005 access violation)")
+    else:
+        assert job["returncode"] == -11
+        assert job["error"].startswith("killed by signal SIGSEGV")
     assert after["status"] == "succeeded"
 
 
@@ -187,6 +194,15 @@ def _state(root: Path, job_id: str) -> dict:
 
 
 def _gone(pid: int) -> bool:
+    if WINDOWS:  # os.kill(pid, 0) would terminate it there
+        out = subprocess.run(
+            ["tasklist", "/FI", f"PID eq {pid}", "/NH"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        ).stdout
+        return str(pid) not in out
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
@@ -208,8 +224,11 @@ def test_cancel_running(root: Path, name: str):
         job = res.json()
         assert time.monotonic() - t0 < 5
         assert job["status"] == "cancelled"
-        signal_name = "SIGTERM" if name == "sleep" else "SIGKILL"  # stubborn ignores TERM
-        assert job["error"] == f"cancelled (killed by signal {signal_name})"
+        if WINDOWS:  # no signals: taskkill /T /F ends the tree with exit code 1
+            assert job["error"] == "cancelled (exit code 1)"
+        else:
+            signal_name = "SIGTERM" if name == "sleep" else "SIGKILL"  # stubborn ignores TERM
+            assert job["error"] == f"cancelled (killed by signal {signal_name})"
         assert _gone(pid)
         assert client.delete(f"/api/jobs/{job_id}").status_code == 409
 

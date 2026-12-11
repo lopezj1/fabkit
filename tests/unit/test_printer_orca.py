@@ -2,12 +2,12 @@ import dataclasses
 import io
 import json
 import shutil
-import sys
 import zipfile
 from pathlib import Path
 
 import pytest
 
+from launchers import python_launcher
 from luregen.fab.printer import orca
 from luregen.fab.printer.machine import load_machine
 from luregen.fab.printer.orca import (
@@ -40,17 +40,7 @@ seen = Path(machine).read_text(encoding="utf-8")
 
 
 def make_fake_slicer(folder: Path) -> Path:
-    """An executable that runs FAKE_SLICER: a shell script on POSIX, a .cmd on Windows."""
-    script = folder / "fake_orca.py"
-    script.write_text(FAKE_SLICER, encoding="utf-8")
-    if sys.platform == "win32":
-        launcher = folder / "fake-orca.cmd"
-        launcher.write_text(f'@"{sys.executable}" "{script}" %*\r\n', encoding="utf-8")
-        return launcher
-    launcher = folder / "fake-orca"
-    launcher.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{script}" "$@"\n', encoding="utf-8")
-    launcher.chmod(0o755)
-    return launcher
+    return python_launcher(folder, "fake-orca", FAKE_SLICER)
 
 
 @pytest.fixture

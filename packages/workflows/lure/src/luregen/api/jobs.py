@@ -37,6 +37,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
+from fabcore.exitcodes import crash_reason
 from fabcore.progress import PROGRESS_PREFIX, RESULT_PREFIX
 from fabcore.report.build_dir import follow_latest
 
@@ -321,10 +322,12 @@ def _kill_group(pid: int, force: bool) -> None:
 
 def _describe_rc(rc: int) -> str:
     if rc < 0:
-        try:
-            return f"killed by signal {signal.Signals(-rc).name}"
-        except ValueError:
-            return f"killed by signal {-rc}"
+        reason = str(crash_reason(rc))
+        return (
+            f"killed by {reason}" if reason.startswith("signal ") else f"killed by signal {reason}"
+        )
+    if reason := crash_reason(rc):
+        return f"crashed ({reason})"
     return f"exit code {rc}"
 
 

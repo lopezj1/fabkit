@@ -6,10 +6,11 @@ a `GuardedCrash` exception and the parent keeps running.
 """
 
 import multiprocessing as mp
-import signal
 import traceback
 from collections.abc import Callable
 from typing import Any
+
+from fabcore.exitcodes import crash_reason
 
 
 class GeometryError(ValueError):
@@ -97,12 +98,8 @@ def run_guarded(fn: Callable[..., Any], *args: Any, timeout: float = 120.0, **kw
             raise GuardedCrash(f"{name}: timed out after {timeout:g} s")
     if message is None:
         code = proc.exitcode
-        if code is not None and code < 0:
-            try:
-                sig = signal.Signals(-code).name
-            except ValueError:
-                sig = f"signal {-code}"
-            raise GuardedCrash(f"{name}: child process crashed ({sig})")
+        if reason := crash_reason(code):  # SIGSEGV on POSIX, 0xC0000005 … on Windows
+            raise GuardedCrash(f"{name}: child process crashed ({reason})")
         raise GuardedCrash(f"{name}: child process exited with code {code} and no result")
     status, payload = message
     if status == "ok":
