@@ -11,6 +11,8 @@ pytest.importorskip("ocp_tessellate", reason="needs the `web` dependency group")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from fabcore.report.build_dir import link_latest
+from links import link_dir
 from luregen.api.app import create_app  # noqa: E402
 
 STAMP = "20260101-120000-abc1234"
@@ -41,7 +43,7 @@ def root(tmp_path: Path, model_files: Path) -> Path:
     (build / "model").mkdir(parents=True)
     for f in model_files.iterdir():
         (build / "model" / f.name).write_bytes(f.read_bytes())
-    (tmp_path / "builds" / "glide" / "v1" / "latest").symlink_to(STAMP)
+    link_latest(tmp_path / "builds" / "glide" / "v1", STAMP)
     (tmp_path / "builds" / "glide" / "v1" / ".hidden").mkdir()
     (tmp_path / "builds" / "glide" / "v1" / ".hidden" / "model").mkdir()
     return tmp_path
@@ -152,5 +154,5 @@ def test_path_safety(client, path, code):
 def test_symlink_escape(client, root, tmp_path_factory):
     outside = tmp_path_factory.mktemp("outside")
     (outside / "model").mkdir()
-    (root / "builds/glide/v1/escape").symlink_to(outside, target_is_directory=True)
+    link_dir(root / "builds/glide/v1/escape", outside)
     assert client.get("/api/builds/glide/v1/escape/model").status_code == 404

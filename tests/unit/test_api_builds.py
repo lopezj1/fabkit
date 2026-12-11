@@ -12,6 +12,8 @@ pytest.importorskip("fastapi", reason="needs the `web` dependency group")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from fabcore.report.build_dir import link_latest
+from links import link_dir, link_file
 from luregen.api.app import create_app  # noqa: E402
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -33,17 +35,19 @@ def root(tmp_path: Path) -> Path:
             "status": "envelope",
             "warnings": ["placeholder masses"],
         }
-        (variant / stamp / "report.json").write_text(json.dumps(report))
+        (variant / stamp / "report.json").write_text(
+            json.dumps(report), encoding="utf-8", newline="\n"
+        )
     build = variant / STAMP
-    (build / "resolved.toml").write_text('name = "v1"\n')
+    (build / "resolved.toml").write_text('name = "v1"\n', encoding="utf-8", newline="\n")
     (build / "model" / "body.stl").write_bytes(b"solid body\nendsolid body\n")
     shutil.copy(FIXTURES / "orca_2.5.1_cube.gcode", build / "cube.gcode")
     shutil.copy(FIXTURES / "fusion_3drough_excerpt.nc", build / "rough.nc")
-    (build / ".hidden").write_text("x")
-    (variant / "latest").symlink_to(STAMP, target_is_directory=True)
+    (build / ".hidden").write_text("x", encoding="utf-8", newline="\n")
+    link_latest(variant, STAMP)
     (tmp_path / "builds" / ".jobs").mkdir()
-    (tmp_path / "builds" / ".jobs" / "job.log").write_text("log")
-    (tmp_path / "secret.txt").write_text("outside builds/")
+    (tmp_path / "builds" / ".jobs" / "job.log").write_text("log", encoding="utf-8", newline="\n")
+    (tmp_path / "secret.txt").write_text("outside builds/", encoding="utf-8", newline="\n")
     return tmp_path
 
 
@@ -111,10 +115,10 @@ def test_build_files_are_confined(client, url):
 
 
 def test_symlink_out_of_builds_is_refused(client, root):
-    (root / "builds" / "glide" / "v1" / STAMP / "leak.txt").symlink_to(root / "secret.txt")
-    (root / "builds" / "glide" / "escape").symlink_to(root, target_is_directory=True)
-    assert client.get(f"{BASE}/files/leak.txt").status_code == 404
+    link_dir(root / "builds" / "glide" / "escape", root)
     assert client.get("/api/builds/glide/escape/builds/files/secret.txt").status_code == 404
+    link_file(root / "builds" / "glide" / "v1" / STAMP / "leak.txt", root / "secret.txt")
+    assert client.get(f"{BASE}/files/leak.txt").status_code == 404
 
 
 def _header(data: bytes) -> dict:

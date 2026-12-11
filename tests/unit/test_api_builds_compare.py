@@ -12,6 +12,7 @@ pytest.importorskip("fastapi", reason="needs the `web` dependency group")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from fabcore.report.build_dir import link_latest
 from luregen.api.app import create_app  # noqa: E402
 
 A = "20260101-120000-abc1234"
@@ -57,20 +58,26 @@ def root(tmp_path: Path) -> Path:
         build = variant / stamp
         (build / "model").mkdir(parents=True)
         (build / "fab" / "cnc").mkdir(parents=True)
-        (build / "report.json").write_text(json.dumps(_report(mass, cg_z, cb_z, status)))
+        (build / "report.json").write_text(
+            json.dumps(_report(mass, cg_z, cb_z, status)), encoding="utf-8", newline="\n"
+        )
         (build / "resolved.toml").write_text(
             f'name = "{stamp}"\n[process]\nmaterial_density = {density}\n'
-            '[[hardware]]\nid = "eye"\nqty = 1\n'
+            '[[hardware]]\nid = "eye"\nqty = 1\n',
+            encoding="utf-8",
+            newline="\n",
         )
     build = variant / B
     trimesh.creation.box(extents=(20, 10, 4)).export(build / "model" / "body.stl")
-    (build / "model" / "body.step").write_text("ISO-10303-21;\n")
-    (build / "fab" / "cnc" / "T1.nc").write_text("G21\nM30\n")
-    (build / "fab" / "cnc" / "T2.nc").write_text("G21\nM30\n")
-    (variant / "latest").symlink_to(B, target_is_directory=True)
+    (build / "model" / "body.step").write_text("ISO-10303-21;\n", encoding="utf-8", newline="\n")
+    (build / "fab" / "cnc" / "T1.nc").write_text("G21\nM30\n", encoding="utf-8", newline="\n")
+    (build / "fab" / "cnc" / "T2.nc").write_text("G21\nM30\n", encoding="utf-8", newline="\n")
+    link_latest(variant, B)
     (variant / "broken").mkdir()
-    (variant / "broken" / "report.json").write_text('{"status": "error", "error": "loft"}')
-    (tmp_path / "secret.txt").write_text("outside builds/")
+    (variant / "broken" / "report.json").write_text(
+        '{"status": "error", "error": "loft"}', encoding="utf-8", newline="\n"
+    )
+    (tmp_path / "secret.txt").write_text("outside builds/", encoding="utf-8", newline="\n")
     return tmp_path
 
 
