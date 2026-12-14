@@ -16,7 +16,7 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 PLUGIN_DIR = REPO / ".claude-plugin"
 SKILLS_DIR = REPO / "skills"
-SKILLS = ["shop-kb", "gcode-review", "lure-design", "fusion-cam"]
+SKILLS = ["shop-kb", "gcode-review", "lure-design", "fusion-cam", "layered-sign"]
 
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 MARKET_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")

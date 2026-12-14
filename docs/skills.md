@@ -11,6 +11,7 @@ judgement calls with you. The numbers come from the repo's knowledge base (`kb/`
 | `gcode-review` | Any `.nc` before it goes to the Shapeoko, from fabkit, Fusion or Carbide Create | `fab verify` (#140) |
 | `lure-design` | A new lure or variant: weight, sink rate, size, material, hardware; print or carve it | `fab lure profile/build/check`, `fab make` |
 | `fusion-cam` | Toolpaths and G-code for a 6061 plate part in Autodesk Fusion | Fusion MCP, then `gcode-review` |
+| `layered-sign` | A stacked, layered wooden sign from flat-color art: size, number of layers, inlays, one cut file per layer | VectorCraft MCP, `scripts/svg_pt_to_cc.py` |
 
 Claude picks a skill from what you ask ("what feed for the 278Z adaptive in 6061?", "is
 MINI3_01.nc safe to run?"). You can also call one directly: `/fabkit:gcode-review path\to\job.nc`.
@@ -42,6 +43,9 @@ plugin's own copy (`${CLAUDE_PLUGIN_ROOT}`) for a quick check of a file anywhere
 
 `fusion-cam` also needs Autodesk Fusion running with its MCP add-in connected to Claude Code.
 Without it, the skill plans the operations and feeds but can't build them.
+
+`layered-sign` needs VectorCraft running with its MCP server connected to Claude Code, and
+Python 3 for the SVG unit fix it runs after export.
 
 ### What gets installed
 
@@ -90,10 +94,24 @@ cutout). It posts with the Carbide 3D (Grbl) post, asks you to run Fusion Simula
 holder, and hands every file to `gcode-review`. Until the coupon is logged in
 `kb/logs/dialin_log.csv` it uses the conservative lines only.
 
+### layered-sign
+
+Asks for the outline (circle, rectangle or the art's own edge), its size (outside diameter
+for a circle), the number of stacked layers and the end mill. It traces the art by color in
+VectorCraft, agrees the depth order of the tones with you and builds one piece per level as
+the union of every tone at that depth or nearer, clipped to a true outline fitted inside the
+traced edge. A tone that should sit flush beside a layer (a river between two hills) becomes
+a capped inlay cut from the same board, inset 0.005in for a slip fit. Every piece is smoothed
+by the bit radius plus 0.0125in: open then close where an inlay mates, close only for pieces
+on top, which are also clipped to the piece below. Each rule is then proven with VectorCraft's
+own pathfinder (a re-smoothed copy minus the piece is empty, the inlay and its neighbour don't
+intersect). It exports the whole sign plus one SVG per layer, converted to 96 units per inch
+for Carbide Create, and a `settings.txt` to rebuild it.
+
 ## For maintainers
 
 - Layout: `.claude-plugin/plugin.json` (the plugin), `.claude-plugin/marketplace.json` (one
-  entry, `"source": "./"`: the repo root), `skills/<name>/SKILL.md`.
+  entry, `"source": "./"`: the repo root), `skills/<name>/SKILL.md` (plus `scripts/` where a skill ships a helper).
 - `tests/unit/test_plugin.py` checks the manifests, the skill frontmatter, and that every
   `kb/`, `spec/` and `docs/` path a skill names exists, so moving a kb page fails CI until the
   skill is updated. With the Claude Code CLI installed, `claude plugin validate .` is the full
