@@ -9,7 +9,7 @@ from typer.testing import CliRunner
 
 from luregen.cli import make_app, register_all, translate_lure_argv
 
-TOP = {"make", "serve", "toolpath", "sync-profiles", "analyze-gcode", "lure"}
+TOP = {"make", "serve", "toolpath", "sync-profiles", "analyze-gcode", "verify", "lure"}
 LURE = {"profile", "build", "check"}
 
 

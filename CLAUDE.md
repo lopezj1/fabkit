@@ -1,6 +1,6 @@
 # fabkit
 
-Shop monorepo (renamed from lure-generator in #137): a knowledge base (`kb/`), one source of truth for machine and material data (`spec/`), a shared fabrication core (`packages/fabcore`) and art/image → machine-ready workflows (`packages/workflows/*`) for a Snapmaker U1 and a Shapeoko 3 XXL. The CLI is `fab`: shop-level commands at the top (`make`, `serve`, `toolpath`, `analyze-gcode`, `sync-profiles`) and one sub-command group per workflow (`fab lure …`). The deprecated `lure` command forwards to `fab` for one release.
+Shop monorepo (renamed from lure-generator in #137): a knowledge base (`kb/`), one source of truth for machine and material data (`spec/`), a shared fabrication core (`packages/fabcore`) and art/image → machine-ready workflows (`packages/workflows/*`) for a Snapmaker U1 and a Shapeoko 3 XXL. The CLI is `fab`: shop-level commands at the top (`make`, `serve`, `toolpath`, `verify`, `analyze-gcode`, `sync-profiles`) and one sub-command group per workflow (`fab lure …`). The deprecated `lure` command forwards to `fab` for one release.
 
 First workflow, lures: config-driven pipeline: profile image + TOML spec → balanced lure CAD (build123d) → G-code for a Snapmaker U1 (OrcaSlicer CLI) or a Shapeoko 3 XXL (Carbide Motion, GRBL 1.1 fork). First family: two-section glide bait.
 
@@ -48,6 +48,7 @@ A local web app (`fab serve`) edits configs, shows the model with sections, prev
 uv run fab --help                         # shop commands + workflows; `fab lure --help`
 uv run fab lure build spec/designs/glide/variants/<v>.toml [--set key=value]
 uv run fab make builds/glide/<v>/latest --format print|cnc [--machine <name>]
+uv run fab verify a.nc [b.nc …] [--stock-top 0.125in] [--out DIR]   # G-code gate, any source
 uv run pytest
 uv run ruff check && uv run ruff format
 

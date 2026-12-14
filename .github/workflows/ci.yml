@@ -22,6 +22,12 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -q
+      - name: G-code gate over the goldens (#140)
+        run: |
+          for f in tests/golden/*.nc tests/golden/cnc3d_single/*.nc; do
+            uv run fab verify "$f" > /dev/null || { uv run fab verify "$f"; exit 1; }
+          done
+          uv run fab verify tests/golden/cnc3d_split/*.nc --out artifacts/gcode-gate
       - name: fabcore installs and imports without the lure workflow (#139)
         run: |
           export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/fabcore-only"

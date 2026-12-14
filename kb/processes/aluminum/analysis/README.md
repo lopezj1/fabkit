@@ -1,6 +1,6 @@
 # Aluminum analysis scripts
 
-Standalone scripts from the aluminum work. They are kept as they ran (not part of the `luregen` package, not linted): S3 (#140) merges the G-code checks into the one G-code gate in `fabcore`.
+Standalone scripts from the aluminum work. They are kept as they ran (not part of the `luregen` package, not linted). The plunge check is merged into the one G-code gate (#140): run `fab verify FILE … [--strict-plunge]` (files in run order), logic in `fabcore.fab.router.plunge`. `--strict-plunge` matches this script exactly (every straight-down move into material is an error); without it, plunges at a plunge feed are allowed.
 
 | Script | What it does | Run |
 |---|---|---|
