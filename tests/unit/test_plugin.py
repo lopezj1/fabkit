@@ -22,7 +22,7 @@ SKILLS = [
     "lure-design",
     "fusion-cam",
     "layered-sign",
-    "cnc-engrave-cutout",
+    "acrylic-engrave",
 ]
 
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")

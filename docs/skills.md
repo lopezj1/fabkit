@@ -11,7 +11,7 @@ judgement calls with you. The numbers come from the repo's knowledge base (`kb/`
 | `gcode-review` | Any `.nc` before it goes to the Shapeoko, from fabkit, Fusion or Carbide Create | `fab verify` (#140) |
 | `lure-design` | A new lure or variant: weight, sink rate, size, material, hardware; print or carve it | `fab lure profile/build/check`, `fab make` |
 | `fusion-cam` | Toolpaths and G-code for a 6061 plate part in Autodesk Fusion | Fusion MCP, then `gcode-review` |
-| `cnc-engrave-cutout` | Line art to an engraved, cut-out piece (edge-lit acrylic night light): drag-engrave lines plus a cutout with a base nub | VectorCraft MCP, `scripts/svg_pt_to_cc.py`, `scripts/svg_engrave_optimize.py` |
+| `acrylic-engrave` | Line art to an engraved, cut-out piece (edge-lit acrylic night light): drag-engrave lines plus a cutout with a base nub | VectorCraft MCP, `scripts/svg_pt_to_cc.py`, `scripts/svg_engrave_optimize.py` |
 | `layered-sign` | A stacked, layered wooden sign from flat-color art: size, number of layers, inlays, one cut file per layer | VectorCraft MCP, `scripts/svg_pt_to_cc.py` |
 
 Claude picks a skill from what you ask ("what feed for the 278Z adaptive in 6061?", "is
@@ -45,7 +45,7 @@ plugin's own copy (`${CLAUDE_PLUGIN_ROOT}`) for a quick check of a file anywhere
 `fusion-cam` also needs Autodesk Fusion running with its MCP add-in connected to Claude Code.
 Without it, the skill plans the operations and feeds but can't build them.
 
-`cnc-engrave-cutout` and `layered-sign` need VectorCraft running with its MCP server connected to Claude Code, and
+`acrylic-engrave` and `layered-sign` need VectorCraft running with its MCP server connected to Claude Code, and
 Python 3 for the SVG scripts they run after export.
 
 ### What gets installed
@@ -95,7 +95,7 @@ cutout). It posts with the Carbide 3D (Grbl) post, asks you to run Fusion Simula
 holder, and hands every file to `gcode-review`. Until the coupon is logged in
 `kb/logs/dialin_log.csv` it uses the conservative lines only.
 
-### cnc-engrave-cutout
+### acrylic-engrave
 
 Asks for the end mill, the offset from the art, and the nub's width and height. It traces a
 bitmap to single centre lines (or uses vector art as it is), isolates the subject, keeps the

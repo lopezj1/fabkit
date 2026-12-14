@@ -1,5 +1,5 @@
 ---
-name: cnc-engrave-cutout
+name: acrylic-engrave
 description: Turn line art (PDF, SVG, PNG or JPG) into a Shapeoko piece with the VectorCraft MCP - open drag-engrave lines for a diamond drag engraver plus one closed cutout profile with a nub for an edge-lit LED base, sized to the end mill and fitted to a 6in box, exported as an SVG at 96 units per inch for Carbide Create. Use when someone wants an engraved acrylic night light, an edge-lit sign or any engrave-and-cut-out piece from a drawing or coloring page.
 argument-hint: "[artwork path]"
 ---
