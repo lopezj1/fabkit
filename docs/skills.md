@@ -1,0 +1,104 @@
+# Claude Code skills
+
+The fabkit repo is also a Claude Code plugin, `fabkit`, and its own marketplace. The skills
+are thin: they ask what they need, run the `fab` CLI, read the report it writes and handle the
+judgement calls with you. The numbers come from the repo's knowledge base (`kb/`) and data
+(`spec/`), never from the model's general knowledge.
+
+| Skill | Use it for | Runs |
+|---|---|---|
+| `shop-kb` | Machining questions: feeds for a material and tool, dial and rpm, collets, stickout, the aluminum recipe, the dial-in coupon, tapping, acceptance checks, the printer | reads `kb/` and `spec/` |
+| `gcode-review` | Any `.nc` before it goes to the Shapeoko, from fabkit, Fusion or Carbide Create | `fab verify` (#140) |
+| `lure-design` | A new lure or variant: weight, sink rate, size, material, hardware; print or carve it | `fab lure profile/build/check`, `fab make` |
+| `fusion-cam` | Toolpaths and G-code for a 6061 plate part in Autodesk Fusion | Fusion MCP, then `gcode-review` |
+
+Claude picks a skill from what you ask ("what feed for the 278Z adaptive in 6061?", "is
+MINI3_01.nc safe to run?"). You can also call one directly: `/fabkit:gcode-review path\to\job.nc`.
+
+## Install
+
+In Claude Code (CLI, desktop or IDE):
+
+```
+/plugin marketplace add lopezj1/fabkit
+/plugin install fabkit@fabkit
+```
+
+Update later with `/plugin marketplace update fabkit`. A collaborator who only asks `shop-kb`
+questions needs nothing else.
+
+The skills that run `fab` (`gcode-review`, `lure-design`) need [uv](https://docs.astral.sh/uv/)
+and a fabkit checkout:
+
+```
+git clone https://github.com/lopezj1/fabkit
+cd fabkit
+uv sync
+```
+
+Open Claude Code in that folder. `fab` reads `spec/` and writes `builds/` relative to the
+current folder, so the skills run it from the checkout; `gcode-review` can fall back to the
+plugin's own copy (`${CLAUDE_PLUGIN_ROOT}`) for a quick check of a file anywhere.
+
+`fusion-cam` also needs Autodesk Fusion running with its MCP add-in connected to Claude Code.
+Without it, the skill plans the operations and feeds but can't build them.
+
+### What gets installed
+
+A marketplace install clones the repo into Claude Code's plugin cache, so the plugin is
+everything tracked in git: `kb/`, `spec/`, `skills/` and the code. Gitignored output
+(`builds/`, `web/node_modules/`, `web/dist/`, `uploads/`, `.venv/`) is never part of it, and
+the skills don't need any of it. The skills read the plugin copy only when the current project
+isn't a fabkit checkout; in a checkout they use its (possibly newer) files.
+
+## The skills
+
+### shop-kb
+
+Starts at `kb/README.md` (index and the reconciled conflicts C1–C13), then the page for the
+topic and the `spec/` key behind it. Answers give the number with its units as `spec/` stores
+them (the feed tables are in inches and ipm), the file and key it came from, and what it rests
+on (`cons` vs `target`, unverified values, open owner items such as the untached dial 1). If
+the kb has no answer it says so and offers a labelled estimate from
+`kb/processes/feeds_and_speeds.md`. It never edits `kb/` or `spec/`.
+
+### gcode-review
+
+Runs `fab verify` on one file or several **in run order** (the plunge check follows the stock
+left from file to file, which matters for per-tool jobs and Fusion Personal's one-tool posts)
+and gives a verdict: OK to run, run after a manual check, or do not run. Each finding comes
+with where it is, why it matters on this machine (Carbide Motion's code set, travel, rapids
+posted as G1, the hand-set router dial) and what to change in CAM. It never edits G-code. If
+the checkout predates `fab verify`, it says so and runs the older scripts in
+`kb/processes/aluminum/analysis/` as a labelled partial check.
+
+### lure-design
+
+Today's lure workflow (see the [README](../README.md#lure-workflow)): settle the targets with
+you, optionally trace a profile photo (`fab lure profile`, then check the debug overlay),
+build (`fab lure build`, with `--set` for one-off changes), read `report.md` (verdict and DFM
+first, then mass, sink across the hardware band, hang and trim), then `fab make --format print`
+or `--format cnc`. CNC output goes through `gcode-review` before the machine.
+
+### fusion-cam
+
+Reads the aluminum pages and `aluminum.toml`, plans stock, WCS, tools (278Z, 274Z in the 1/8in
+collet, V90) and operation order with you, then builds the setup and toolpaths in your open
+Fusion document through the MCP in small stages, with the shop's feeds only and the rules the
+dial-in coupon taught (bore top at stock top, contained adaptives, rest machining for the
+cutout). It posts with the Carbide 3D (Grbl) post, asks you to run Fusion Simulate with the
+holder, and hands every file to `gcode-review`. Until the coupon is logged in
+`kb/logs/dialin_log.csv` it uses the conservative lines only.
+
+## For maintainers
+
+- Layout: `.claude-plugin/plugin.json` (the plugin), `.claude-plugin/marketplace.json` (one
+  entry, `"source": "./"`: the repo root), `skills/<name>/SKILL.md`.
+- `tests/unit/test_plugin.py` checks the manifests, the skill frontmatter, and that every
+  `kb/`, `spec/` and `docs/` path a skill names exists, so moving a kb page fails CI until the
+  skill is updated. With the Claude Code CLI installed, `claude plugin validate .` is the full
+  check.
+- To try local changes before pushing: `/plugin marketplace add .` from the checkout, then
+  install `fabkit@fabkit`; or `claude --plugin-dir .`.
+- Keep the skills thin: logic belongs in `fab` commands, numbers in `spec/`, explanations in
+  `kb/`. A skill says where to look and how to weigh what it finds.

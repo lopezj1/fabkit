@@ -1,0 +1,16 @@
+{
+  "name": "fabkit",
+  "description": "fabkit shop skills, installed straight from the fabkit repo.",
+  "owner": {
+    "name": "lopezj1",
+    "url": "https://github.com/lopezj1"
+  },
+  "plugins": [
+    {
+      "name": "fabkit",
+      "source": "./",
+      "description": "shop-kb, gcode-review, lure-design and fusion-cam skills over the fabkit knowledge base (kb/), spec data (spec/) and the fab CLI.",
+      "category": "fabrication"
+    }
+  ]
+}

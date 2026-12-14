@@ -1,10 +1,11 @@
 # fabkit
 
-A shop monorepo for turning art, photos and specs into machine-ready output for a 3D printer (Snapmaker U1 via OrcaSlicer) and a CNC router (Shapeoko 3 XXL / Carbide Motion). It holds three things:
+A shop monorepo for turning art, photos and specs into machine-ready output for a 3D printer (Snapmaker U1 via OrcaSlicer) and a CNC router (Shapeoko 3 XXL / Carbide Motion). It holds four things:
 
 - **A knowledge base** (`kb/`): machines, materials, processes and sources, with every number backed by one value in `spec/`.
 - **A shared fabrication core** (`packages/fabcore`): config layering, units, G-code parsing, the router IR, post-processor, verify/simulation and build stamps, used by every workflow.
 - **Workflows**: each one goes from an input (an image, a profile photo, vector art) to a build and on to G-code. The CLI is `fab`; each workflow is a sub-command group, and `fab make` turns any build into G-code.
+- **Claude Code skills** (`skills/`, installed as a plugin from this repo): answer shop questions from the kb, review any `.nc` before it runs, design lures, CAM aluminum in Fusion. Install and usage: [`docs/skills.md`](docs/skills.md).
 
 | Workflow | CLI | Status |
 |---|---|---|
@@ -55,7 +56,9 @@ packages/  uv workspace members:
                     dfm, fab/{printer,router/cam}, report, api (web backend), commands
 web/       Vite + Svelte 5 + TypeScript front end
 docker/    single-image deploy (API + SPA + OrcaSlicer) and compose file
-docs/      deploy guide, viewer binary format
+skills/    Claude Code skills (shop-kb, gcode-review, lure-design, fusion-cam); the repo root is
+           the plugin and its marketplace (.claude-plugin/)
+docs/      deploy guide, viewer binary format, skills
 tools/     dev scripts (slicer runtime image, worktree cleanup, issue seeding)
 tests/
 builds/    generated outputs (gitignored): builds/<family>/<variant>/<stamp>/ with a `latest` link
