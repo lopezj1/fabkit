@@ -1,6 +1,6 @@
 ---
 name: layered-sign
-description: Turn a flat-color image (PNG, JPG or a color SVG) into a stacked, layered wooden sign for the Shapeoko 3 XXL with the VectorCraft MCP - trace it by color, map the tones to a chosen number of stacked layers inside a circle or rectangle of a chosen size, add same-thickness inlays where a tone sits beside a layer, make every contour reachable by the end mill so mating pieces fit, then export one SVG per layer at 96 units per inch for Carbide Create. Use when someone wants a layered, stacked or multi-layer wood sign or plaque cut from artwork.
+description: Turn a flat-color image (PNG, JPG or a color SVG) into a stacked, layered wooden sign for a CNC router with the VectorCraft MCP - trace it by color, map the tones to a chosen number of stacked layers inside a circle or rectangle of a chosen size, add same-thickness inlays where a tone sits beside a layer, make every contour reachable by the end mill so mating pieces fit, then export one SVG per layer at 96 units per inch for Carbide Create. Use when someone wants a layered, stacked or multi-layer wood sign or plaque cut from artwork.
 argument-hint: "[image path]"
 ---
 
@@ -16,8 +16,10 @@ on a base, smooths every edge to the bit and exports one cut file per layer. Art
   stop and say VectorCraft isn't reachable. Say which one you saw.
 - **Flat-color art traces well; photos don't.** Gradients and photos give dozens of tones and
   ragged edges. Say so up front and suggest a posterized or vector source.
-- Bit sizes come from `spec/machines/shapeoko3_xxl/tools.toml` (1/4in, 1/8in, 1/32in flats)
-  and the collets from `spec/machines/shapeoko3_xxl/shop.toml` `[spindle]`.
+- The bit is the user's: the choices below are common flat end mills. For another size,
+  R = its radius + 0.0125in. Check it fits a collet they have.
+- CAM: the steps name Carbide Create, the reference CAM. Any CAM that imports unitless SVG at
+  96 DPI works the same way.
 
 ## 1. Ask for the settings first
 
@@ -128,8 +130,8 @@ Delete every test object afterwards.
   `output/layers/` (hide the other layers for each export; hidden layers are left out).
   Restore layer visibility afterwards.
 - **96 units per inch:** VectorCraft writes coordinates in points; Carbide Create reads
-  unitless SVG at 96 per inch. Run `python scripts/svg_pt_to_cc.py <file>` (this skill's
-  folder) on every exported SVG. Check the root then reads `width="…in"` and a viewBox 4/3 the
+  unitless SVG at 96 per inch. Run `python "${CLAUDE_PLUGIN_ROOT}/scripts/svg_pt_to_cc.py" <file>` on
+  every exported SVG. Check the root then reads `width="…in"` and a viewBox 4/3 the
   artboard (24" → `0 0 2304 2304`).
 - Write `output/settings.txt`: source, trace settings, tones found, outline and size, bit and
   R, inlay clearance, the layer table (level, name, color, what it is) and the check results.

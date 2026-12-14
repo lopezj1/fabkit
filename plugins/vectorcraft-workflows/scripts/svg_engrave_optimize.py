@@ -13,6 +13,7 @@ Usage:
     --min   drop engraving paths shorter than this many inches (default 0.02")
     --upi   SVG units per inch (96 after svg_pt_to_cc.py; 72 for a raw VectorCraft export)
 """
+
 import argparse
 import math
 import re
@@ -92,7 +93,9 @@ def parse_subpaths(d):
             segs.append(("C", cur, c1, c2, p))
             cur = p
         else:
-            raise SystemExit(f"unsupported path command {cmd!r} (arcs): flatten in VectorCraft first")
+            raise SystemExit(
+                f"unsupported path command {cmd!r} (arcs): flatten in VectorCraft first"
+            )
         last_c2 = None
     flush()
     return out
@@ -102,13 +105,23 @@ def seg_len(s):
     if s[0] == "L":
         return math.dist(s[1], s[2])
     a, b, c, d = s[1:]
-    pts = [tuple((1 - u) ** 3 * a[k] + 3 * (1 - u) ** 2 * u * b[k] + 3 * (1 - u) * u * u * c[k] + u ** 3 * d[k]
-                 for k in (0, 1)) for u in [j / 12 for j in range(13)]]
+    pts = [
+        tuple(
+            (1 - u) ** 3 * a[k]
+            + 3 * (1 - u) ** 2 * u * b[k]
+            + 3 * (1 - u) * u * u * c[k]
+            + u**3 * d[k]
+            for k in (0, 1)
+        )
+        for u in [j / 12 for j in range(13)]
+    ]
     return sum(math.dist(pts[j], pts[j + 1]) for j in range(12))
 
 
 def rev(segs):
-    return [("L", s[2], s[1]) if s[0] == "L" else ("C", s[4], s[3], s[2], s[1]) for s in reversed(segs)]
+    return [
+        ("L", s[2], s[1]) if s[0] == "L" else ("C", s[4], s[3], s[2], s[1]) for s in reversed(segs)
+    ]
 
 
 def fmt(v):
@@ -232,7 +245,8 @@ def main():
     ap.add_argument("--min", type=float, default=0.02)
     ap.add_argument("--upi", type=float, default=96.0)
     a = ap.parse_args()
-    svg = open(a.src, encoding="utf-8").read()
+    with open(a.src, encoding="utf-8") as f:
+        svg = f.read()
     if re.search(r"\btransform=", svg):
         raise SystemExit("transform= found: flatten transforms before running this")
 
@@ -253,11 +267,21 @@ def main():
             d = "M{} {} L{} {}".format(*(attr(tag, k) or "0" for k in ("x1", "y1", "x2", "y2")))
         else:  # polyline / polygon
             pts = re.findall(NUM, attr(tag, "points") or "")
-            d = "M" + " ".join(pts[:2]) + " L" + " ".join(pts[2:]) + (" Z" if kind == "polygon" else "")
+            d = (
+                "M"
+                + " ".join(pts[:2])
+                + " L"
+                + " ".join(pts[2:])
+                + (" Z" if kind == "polygon" else "")
+            )
         subs.extend(parse_subpaths(d))
         return ""
-    body = re.sub(r"<(path|line|polyline|polygon)\b[^>]*?/>|<(path|line|polyline|polygon)\b[^>]*?>\s*</\2>",
-                  grab, svg)
+
+    body = re.sub(
+        r"<(path|line|polyline|polygon)\b[^>]*?/>|<(path|line|polyline|polygon)\b[^>]*?>\s*</\2>",
+        grab,
+        svg,
+    )
 
     before = len(subs)
     before_len = sum(seg_len(s) for segs, _ in subs for s in segs) / a.upi
@@ -275,8 +299,14 @@ def main():
     body = re.sub(r"\n\s*\n+", "\n", body)
     with open(a.dst, "w", encoding="utf-8", newline="\n") as f:
         f.write(body)
-    print(f"engrave paths {before} -> {len(ordered)} (joined to {len(chains)}, dropped {dropped} under {a.min}\")")
-    print(f"engrave length {before_len:.1f}\" -> {after_len:.1f}\"; travel between paths {travel / a.upi:.0f}\"")
+    print(
+        f"engrave paths {before} -> {len(ordered)}"
+        f' (joined to {len(chains)}, dropped {dropped} under {a.min}")'
+    )
+    print(
+        f'engrave length {before_len:.1f}" -> {after_len:.1f}";'
+        f' travel between paths {travel / a.upi:.0f}"'
+    )
 
 
 if __name__ == "__main__":

@@ -1,15 +1,21 @@
 {
   "name": "fabkit",
-  "description": "fabkit shop skills, installed straight from the fabkit repo.",
+  "description": "Claude Code plugins from the fabkit repo: general VectorCraft workflows, and the skills for one shop's Shapeoko 3 XXL and Snapmaker U1.",
   "owner": {
     "name": "lopezj1",
     "url": "https://github.com/lopezj1"
   },
   "plugins": [
     {
-      "name": "fabkit",
-      "source": "./",
-      "description": "shop-kb, gcode-review, lure-design, fusion-cam, acrylic-engrave and layered-sign skills over the fabkit knowledge base (kb/), spec data (spec/) and the fab CLI.",
+      "name": "vectorcraft-workflows",
+      "source": "./plugins/vectorcraft-workflows",
+      "description": "Artwork to CNC cut files in VectorCraft: engraved, cut-out acrylic pieces and stacked layered wooden signs, sized to the end mill. Any router; needs the VectorCraft MCP and Python 3.",
+      "category": "fabrication"
+    },
+    {
+      "name": "fabkit-shop",
+      "source": "./plugins/fabkit-shop",
+      "description": "Skills for the fabkit shop's Shapeoko 3 XXL and Snapmaker U1, with its knowledge base and spec data: answer machining questions, review any .nc before it runs, CAM aluminum in Fusion.",
       "category": "fabrication"
     }
   ]

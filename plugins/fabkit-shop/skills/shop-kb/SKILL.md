@@ -11,7 +11,8 @@ tool, feed or material number from general knowledge when the kb or `spec/` has 
 ## Where the data is
 
 Use the user's fabkit checkout when the current project is one (it has `kb/README.md` and
-`spec/machines/`): it may be newer than the plugin. Otherwise read the plugin's copy:
+`spec/machines/`): it may be newer than the plugin. Otherwise read the plugin's copy, a
+snapshot of the repo's `kb/` and `spec/` taken when the plugin was installed or updated:
 
 - Knowledge base: `${CLAUDE_PLUGIN_ROOT}/kb/`
 - Data: `${CLAUDE_PLUGIN_ROOT}/spec/`

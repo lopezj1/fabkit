@@ -28,17 +28,19 @@ Files to review: $ARGUMENTS
 
 - In a fabkit checkout (the project has `spec/machines/` and `packages/fabcore/`):
   `uv run fab verify …`
-- Otherwise, from the plugin's copy, with absolute file paths:
-  `cd "${CLAUDE_PLUGIN_ROOT}" && uv run fab verify …` (the first run installs the
-  dependencies; it needs `uv`).
+- Otherwise, run it in the user's fabkit checkout with absolute file paths:
+  `cd "<checkout>" && uv run fab verify …`. Ask where the checkout is, or offer to clone
+  `github.com/lopezj1/fabkit` and run `uv sync`. The plugin carries the shop data
+  (`${CLAUDE_PLUGIN_ROOT}/kb/`, `${CLAUDE_PLUGIN_ROOT}/spec/`) but not the `fab` code.
 
 Read `fab verify --help` first and use the flags it lists; the gate's interface is
 `fab verify <file.nc> … [--machine shapeoko3_xxl] [--stock …]` (feature #140), and it writes a
 JSON report, a Markdown summary and a toolpath preview PNG. Show the preview image to the user
 when it exists.
 
-**If `fab verify` doesn't exist** (a checkout from before #140), say so and fall back, clearly
-labelled as a partial check:
+**If `fab verify` can't run** (no checkout, or one from before #140), say so and fall back,
+clearly labelled as a partial check. `<root>` is the checkout, or `${CLAUDE_PLUGIN_ROOT}`
+without one (the analysis scripts are part of the plugin's kb snapshot):
 
 - plunge into stock: `python -I "<root>/kb/processes/aluminum/analysis/nc_plunge_check.py" [--top=Z] FILE …`
   (files in run order). It takes the tool radius from a Fusion `(T<n> D=…)` header comment

@@ -1,0 +1,11 @@
+{
+  "name": "fabkit-shop",
+  "description": "Skills for the fabkit shop (a Shapeoko 3 XXL and a Snapmaker U1), answered from its own knowledge base and spec data: machining questions, a review of any .nc before it runs, and aluminum CAM in Fusion. The numbers are this shop's measured values, not general advice.",
+  "author": {
+    "name": "lopezj1",
+    "url": "https://github.com/lopezj1"
+  },
+  "homepage": "https://github.com/lopezj1/fabkit/blob/main/docs/skills.md",
+  "repository": "https://github.com/lopezj1/fabkit",
+  "keywords": ["cnc", "shapeoko", "3d-printing", "g-code", "feeds-and-speeds", "fusion-360"]
+}

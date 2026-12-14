@@ -14,8 +14,8 @@ only the shop's aluminum numbers, and hands every posted file to **gcode-review*
 - **The Fusion MCP is connected** (its tools are listed in this session and Fusion is running
   with the add-in). If it isn't, stop and say so: this skill can still plan the operations and
   feeds, but not build them.
-- **Read the shop data first** (the user's fabkit checkout if the project is one, else
-  `${CLAUDE_PLUGIN_ROOT}`):
+- **Read the shop data first** (the user's fabkit checkout if the project is one, else the
+  plugin's snapshot under `${CLAUDE_PLUGIN_ROOT}`, which has the same `kb/` and `spec/`):
   - `kb/processes/aluminum/README.md`: status, the reconciled corrections (collets C4, tool
     numbers C5, dial 1 C1) and the `do_not_run/` lessons.
   - `kb/processes/aluminum/recipe.md` §3–§6 (feeds, adaptive rules, facing, helical bores),

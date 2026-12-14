@@ -9,6 +9,7 @@ so the file is right whether the importer uses the units or assumes 96 DPI.
 
 Usage: python svg_pt_to_cc.py in.svg [out.svg]   (default: overwrite in.svg)
 """
+
 import re
 import sys
 
@@ -41,8 +42,23 @@ def scale_d(d):
     return " ".join(out)
 
 
-GEOM_ATTRS = ("x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry",
-              "width", "height", "stroke-width", "points")
+GEOM_ATTRS = (
+    "x",
+    "y",
+    "x1",
+    "y1",
+    "x2",
+    "y2",
+    "cx",
+    "cy",
+    "r",
+    "rx",
+    "ry",
+    "width",
+    "height",
+    "stroke-width",
+    "points",
+)
 
 
 def convert(svg):
@@ -55,23 +71,30 @@ def convert(svg):
         x, y, w, h = (float(v) for v in re.split(r"[\s,]+", vb.group(1).strip()))
     else:
         x = y = 0.0
-        w = float(re.search(r'\swidth="(' + NUM + ')', root).group(1))
-        h = float(re.search(r'\sheight="(' + NUM + ')', root).group(1))
+        w = float(re.search(r'\swidth="(' + NUM + ")", root).group(1))
+        h = float(re.search(r'\sheight="(' + NUM + ")", root).group(1))
     new_root = re.sub(r'\s(width|height|viewBox)="[^"]*"', "", root)
     new_root = new_root[:-1].rstrip("/").rstrip() + (
         f' width="{fmt(w / 72)}in" height="{fmt(h / 72)}in"'
         f' viewBox="{fmt(x * K)} {fmt(y * K)} {fmt(w * K)} {fmt(h * K)}"'
-        ' data-cc-scaled="96">')
-    body = svg[m.end():]
+        ' data-cc-scaled="96">'
+    )
+    body = svg[m.end() :]
     if re.search(r"\btransform=", body):
         sys.exit("transform= found: flatten transforms in VectorCraft before export")
     body = re.sub(r'\sd="([^"]*)"', lambda mm: f' d="{scale_d(mm.group(1))}"', body)
     for a in GEOM_ATTRS:
-        body = re.sub(r'(\s' + a + r'=")([^"]*)"',
-                      lambda mm: mm.group(1) + scale_nums(mm.group(2)) + '"', body)
-    body = re.sub(r"(stroke-width:\s*)(" + NUM + ")",
-                  lambda mm: mm.group(1) + fmt(float(mm.group(2)) * K), body)
-    return svg[:m.start()] + new_root + body
+        body = re.sub(
+            r"(\s" + a + r'=")([^"]*)"',
+            lambda mm: mm.group(1) + scale_nums(mm.group(2)) + '"',
+            body,
+        )
+    body = re.sub(
+        r"(stroke-width:\s*)(" + NUM + ")",
+        lambda mm: mm.group(1) + fmt(float(mm.group(2)) * K),
+        body,
+    )
+    return svg[: m.start()] + new_root + body
 
 
 if __name__ == "__main__":

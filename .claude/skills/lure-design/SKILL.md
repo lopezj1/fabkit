@@ -13,11 +13,9 @@ Input: $ARGUMENTS
 
 ## 0. Where to run
 
-`fab` reads `spec/` and writes `builds/` relative to the current folder, so it needs a fabkit
-checkout as the working directory (a clone of `github.com/lopezj1/fabkit` with `uv sync`
-done). If the current project isn't one (no `spec/designs/` and `packages/`), stop and ask
-where the checkout is, or offer to clone it; don't build inside `${CLAUDE_PLUGIN_ROOT}`, which
-is a read-only plugin cache. Run every command as `uv run fab …` from the checkout's root.
+This is a project skill of the fabkit checkout (`.claude/skills/`), so it loads only when
+Claude Code runs in one. `fab` reads `spec/` and writes `builds/` relative to the current
+folder: run every command as `uv run fab …` from the checkout's root, after `uv sync`.
 `uv run fab lure --help` and `uv run fab make --help` list the current options.
 
 ## 1. Pick or make the variant
@@ -72,7 +70,7 @@ rebuild; don't loop silently through many builds.
   Slicing needs the pinned OrcaSlicer; on Windows the portable zip is fetched on first use.
 - CNC (Shapeoko): `uv run fab make builds/glide/<variant>/latest --format cnc`
   writes one `.nc` per tool, a setup sheet and a cut simulation. Then run the
-  **gcode-review** skill on the `.nc` files **in run order** before anything goes to the
+  **gcode-review** skill (`fabkit-shop` plugin) on the `.nc` files **in run order** before anything goes to the
   machine.
 - To look at the model and the toolpaths: `uv sync --group web && uv run fab serve`, then the
   browser at the printed address.
