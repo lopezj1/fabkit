@@ -240,3 +240,24 @@ def test_cli_writes_reports_and_exits_on_errors(tmp_path, monkeypatch):
     )
     assert res.exit_code == 0, res.output
     assert json.loads(res.output)["ok"] is True
+
+
+# --- real Fusion coupon posts -----------------------------------------------------------------
+# TODO(#140): the aluminum coupon v2/v3 posts (kb/processes/aluminum/coupon_runbook.md) are not
+# in git or on the dev host yet. When found, sanitize them and add them as
+# tests/fixtures/gcode_gate/fusion_coupon_v{2,3}_NN_*.nc (NN = run order); these tests then run
+# instead of skipping. v2 must flag exactly one move (X4.0898 Y1.8414), v3 must pass.
+
+
+@pytest.mark.parametrize("version", ["v2", "v3"])
+def test_real_fusion_coupon(version):
+    paths = sorted(FIX.glob(f"fusion_coupon_{version}_*.nc"))
+    if not paths:
+        pytest.skip(f"TODO(#140): real Fusion coupon {version} posts not provided yet")
+    rep = run(paths)
+    if version == "v3":
+        assert rep.ok, rep.to_markdown()
+        return
+    bad = [p for f in rep.files for p in f.plunges.errors]
+    assert len(bad) == 1, rep.to_markdown()
+    assert (bad[0].x / 25.4, bad[0].y / 25.4) == pytest.approx((4.0898, 1.8414), abs=0.01)
