@@ -1,7 +1,7 @@
 {
   "name": "fabkit",
   "version": "0.1.0",
-  "description": "Shop skills for a Shapeoko 3 XXL and a Snapmaker U1: answer machining questions from the fabkit knowledge base, review any .nc before it runs, design lures, CAM aluminum parts in Fusion, and turn artwork into stacked layered wooden signs in VectorCraft.",
+  "description": "Shop skills for a Shapeoko 3 XXL and a Snapmaker U1: answer machining questions from the fabkit knowledge base, review any .nc before it runs, design lures, CAM aluminum parts in Fusion, and turn artwork into engraved acrylic pieces and stacked layered wooden signs in VectorCraft.",
   "author": {
     "name": "lopezj1",
     "url": "https://github.com/lopezj1"

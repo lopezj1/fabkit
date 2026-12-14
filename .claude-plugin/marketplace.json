@@ -9,7 +9,7 @@
     {
       "name": "fabkit",
       "source": "./",
-      "description": "shop-kb, gcode-review, lure-design, fusion-cam and layered-sign skills over the fabkit knowledge base (kb/), spec data (spec/) and the fab CLI.",
+      "description": "shop-kb, gcode-review, lure-design, fusion-cam, cnc-engrave-cutout and layered-sign skills over the fabkit knowledge base (kb/), spec data (spec/) and the fab CLI.",
       "category": "fabrication"
     }
   ]

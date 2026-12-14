@@ -11,6 +11,7 @@ judgement calls with you. The numbers come from the repo's knowledge base (`kb/`
 | `gcode-review` | Any `.nc` before it goes to the Shapeoko, from fabkit, Fusion or Carbide Create | `fab verify` (#140) |
 | `lure-design` | A new lure or variant: weight, sink rate, size, material, hardware; print or carve it | `fab lure profile/build/check`, `fab make` |
 | `fusion-cam` | Toolpaths and G-code for a 6061 plate part in Autodesk Fusion | Fusion MCP, then `gcode-review` |
+| `cnc-engrave-cutout` | Line art to an engraved, cut-out piece (edge-lit acrylic night light): drag-engrave lines plus a cutout with a base nub | VectorCraft MCP, `scripts/svg_pt_to_cc.py`, `scripts/svg_engrave_optimize.py` |
 | `layered-sign` | A stacked, layered wooden sign from flat-color art: size, number of layers, inlays, one cut file per layer | VectorCraft MCP, `scripts/svg_pt_to_cc.py` |
 
 Claude picks a skill from what you ask ("what feed for the 278Z adaptive in 6061?", "is
@@ -44,8 +45,8 @@ plugin's own copy (`${CLAUDE_PLUGIN_ROOT}`) for a quick check of a file anywhere
 `fusion-cam` also needs Autodesk Fusion running with its MCP add-in connected to Claude Code.
 Without it, the skill plans the operations and feeds but can't build them.
 
-`layered-sign` needs VectorCraft running with its MCP server connected to Claude Code, and
-Python 3 for the SVG unit fix it runs after export.
+`cnc-engrave-cutout` and `layered-sign` need VectorCraft running with its MCP server connected to Claude Code, and
+Python 3 for the SVG scripts they run after export.
 
 ### What gets installed
 
@@ -93,6 +94,16 @@ dial-in coupon taught (bore top at stock top, contained adaptives, rest machinin
 cutout). It posts with the Carbide 3D (Grbl) post, asks you to run Fusion Simulate with the
 holder, and hands every file to `gcode-review`. Until the coupon is logged in
 `kb/logs/dialin_log.csv` it uses the conservative lines only.
+
+### cnc-engrave-cutout
+
+Asks for the end mill, the offset from the art, and the nub's width and height. It traces a
+bitmap to single centre lines (or uses vector art as it is), isolates the subject, keeps the
+engraving lines open for a diamond drag engraver, builds a silhouette, fits it to a 6in box,
+offsets it by the art offset plus the bit's clearance, adds the nub for an edge-lit LED base
+and cleans every inside corner for the bit. The export is converted to 96 units per inch for
+Carbide Create, and `svg_engrave_optimize.py` joins touching line fragments and reorders them,
+which cuts the retract-and-plunge count (one traced coloring page: 1,726 → 679 paths).
 
 ### layered-sign
 
