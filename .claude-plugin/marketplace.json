@@ -1,17 +1,11 @@
 {
   "name": "fabkit",
-  "description": "Claude Code plugins from the fabkit repo: general VectorCraft workflows, and the skills for one shop's Shapeoko 3 XXL and Snapmaker U1.",
+  "description": "Claude Code plugins from the fabkit repo: the skills for one shop's Shapeoko 3 XXL and Snapmaker U1. The general VectorCraft skills are a separate plugin, lopezj1/art-to-cnc.",
   "owner": {
     "name": "lopezj1",
     "url": "https://github.com/lopezj1"
   },
   "plugins": [
-    {
-      "name": "vectorcraft-workflows",
-      "source": "./plugins/vectorcraft-workflows",
-      "description": "Artwork to CNC cut files in VectorCraft: engraved, cut-out acrylic pieces and stacked layered wooden signs, sized to the end mill. Any router; needs the VectorCraft MCP and Python 3.",
-      "category": "fabrication"
-    },
     {
       "name": "fabkit-shop",
       "source": "./plugins/fabkit-shop",

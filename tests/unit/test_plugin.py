@@ -1,11 +1,11 @@
-"""The repo is a Claude Code marketplace with two plugins and one project skill (#141).
+"""The repo is a Claude Code marketplace with one plugin and one project skill (#141).
 
-- `plugins/vectorcraft-workflows/`: general skills (any router, VectorCraft MCP). They must not
-  depend on this shop's data.
 - `plugins/fabkit-shop/`: this shop's skills. Its `kb` and `spec` are symlinks to the repo's
   folders; Claude Code copies a symlink's target into the plugin cache when the target is
   elsewhere in the same marketplace, so the installed plugin carries a snapshot of both.
 - `.claude/skills/lure-design/`: a project skill, because it needs the `fab` code of a checkout.
+
+The general VectorCraft skills live in their own repo and plugin, `lopezj1/art-to-cnc`.
 
 `claude plugin validate .` is the reference check; these tests repeat the rules it applies
 that matter here (manifest fields, names, relative sources, skill frontmatter) so CI catches a
@@ -24,7 +24,6 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 MARKETPLACE = REPO / ".claude-plugin" / "marketplace.json"
 PLUGINS = {
-    "vectorcraft-workflows": ["acrylic-engrave", "layered-sign"],
     "fabkit-shop": ["shop-kb", "gcode-review", "fusion-cam"],
 }
 PROJECT_SKILLS = ["lure-design"]
@@ -169,16 +168,11 @@ def test_skill_paths_exist(where, skill):
     _, body = _frontmatter(where / skill / "SKILL.md")
     data = DATA_PATH.findall(body)
     plugin_files = PLUGIN_PATH.findall(body)
-    if where.parent.name == "vectorcraft-workflows":
-        # General skills: no shop data, only their own plugin's files.
-        assert not data, f"a general skill names shop data: {data}"
-        assert plugin_files, "the VectorCraft skills run the plugin's SVG scripts"
-    else:
-        assert data, "a shop skill should point at the data it uses"
-        # Shop skills read kb/ and spec/ from a checkout or the plugin's snapshot; both have
-        # the repo's layout, so checking the repo covers both.
-        missing = [p for p in data if not (REPO / p).exists()]
-        assert not missing, missing
+    assert data, "a shop skill should point at the data it uses"
+    # Shop skills read kb/ and spec/ from a checkout or the plugin's snapshot; both have the
+    # repo's layout, so checking the repo covers both.
+    missing = [p for p in data if not (REPO / p).exists()]
+    assert not missing, missing
     if plugin_files:
         root = where.parent
         assert root.parent.name == "plugins", "${CLAUDE_PLUGIN_ROOT} only exists in a plugin"

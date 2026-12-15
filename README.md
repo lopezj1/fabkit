@@ -5,7 +5,7 @@ A shop monorepo for turning art, photos and specs into machine-ready output for 
 - **A knowledge base** (`kb/`): machines, materials, processes and sources, with every number backed by one value in `spec/`.
 - **A shared fabrication core** (`packages/fabcore`): config layering, units, G-code parsing, the router IR, post-processor, verify/simulation and build stamps, used by every workflow.
 - **Workflows**: each one goes from an input (an image, a profile photo, vector art) to a build and on to G-code. The CLI is `fab`; each workflow is a sub-command group, and `fab make` turns any build into G-code.
-- **Claude Code skills**: the repo is a plugin marketplace with two plugins. `vectorcraft-workflows` (any router) turns artwork into engraved acrylic pieces and layered signs in VectorCraft; `fabkit-shop` answers shop questions from the kb, reviews any `.nc` before it runs and CAMs aluminum in Fusion. `lure-design` is a project skill of the checkout. Install and usage: [`docs/skills.md`](docs/skills.md).
+- **Claude Code skills**: the repo is a plugin marketplace. Its `fabkit-shop` plugin answers shop questions from the kb, reviews any `.nc` before it runs and CAMs aluminum in Fusion; `lure-design` is a project skill of the checkout. Install and usage: [`docs/skills.md`](docs/skills.md). The general VectorCraft skills (engraved acrylic, layered signs) are their own plugin: [`lopezj1/art-to-cnc`](https://github.com/lopezj1/art-to-cnc).
 
 | Workflow | CLI | Status |
 |---|---|---|
@@ -56,8 +56,8 @@ packages/  uv workspace members:
                     dfm, fab/{printer,router/cam}, report, api (web backend), commands
 web/       Vite + Svelte 5 + TypeScript front end
 docker/    single-image deploy (API + SPA + OrcaSlicer) and compose file
-plugins/   Claude Code plugins: vectorcraft-workflows, fabkit-shop (its kb/ and spec/ are
-           symlinks to the root folders); the marketplace is .claude-plugin/marketplace.json
+plugins/   Claude Code plugin fabkit-shop (its kb/ and spec/ are symlinks to the root
+           folders); the marketplace is .claude-plugin/marketplace.json
 docs/      deploy guide, viewer binary format, skills
 tools/     dev scripts (slicer runtime image, worktree cleanup, issue seeding)
 tests/
