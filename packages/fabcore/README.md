@@ -30,6 +30,8 @@ uv sync --package fabcore        # just this package and its dependencies
 | `fabcore.fab.router.feeds` | feeds table, chip load, dial ↔ rpm |
 | `fabcore.fab.router.verify` | static checks of a G-code file against the post and machine (`verify → Report`) |
 | `fabcore.fab.router.sim` | heightmap cut simulation (`simulate`, `simulate_fast`), `compare` with a target |
+| `fabcore.fab.router.plunge` | plunge-into-stock check: material followed through files in run order (`check_plunges`) |
+| `fabcore.fab.router.gate` | the one G-code gate behind `fab verify` (`gate → GateReport`: JSON, Markdown, preview PNG) |
 | `fabcore.fab.router.heightmap` | grids, z-buffer rasterization, drop-cutter dilations, sweep |
 | `fabcore.fab.router.analyze` | reverse-engineer a post from sample G-code (`analyze`, `propose`) |
 | `fabcore.viewer` | G-code → segments (`toolpath`) → the viewer binary format (`binfmt`, see `docs/viewer-binary-format.md`) |
