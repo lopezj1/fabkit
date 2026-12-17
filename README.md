@@ -1,6 +1,6 @@
 # fabkit
 
-A shop monorepo for turning art, photos and specs into machine-ready output for a 3D printer (Snapmaker U1 via OrcaSlicer) and a CNC router (Shapeoko 3 XXL / Carbide Motion). It holds three things:
+A shop monorepo that turns models into machine-ready output for a 3D printer (Snapmaker U1 via OrcaSlicer) and a CNC router (Shapeoko 3 XXL / Carbide Motion): fabkit is the making layer, and workflows such as the lure generator are the modeling layer that produces the parts. It holds three things:
 
 - **A knowledge base** (`kb/`): machines, materials, processes and sources, with every number backed by one value in `spec/`.
 - **A shared fabrication core** (`packages/fabcore`): config layering, units, G-code parsing, the router IR, post-processor, verify/simulation and build stamps, used by every workflow.
@@ -9,17 +9,17 @@ A shop monorepo for turning art, photos and specs into machine-ready output for 
 | Workflow | CLI | Status |
 |---|---|---|
 | Fishing lures (3D) | `fab lure build\|check\|profile` | Working: the first workflow, described below |
-| Edge-lit acrylic (2.5D) | `fab edge-lit …` | Planned (#141, #143, #144) |
-| Layered wood sign | | Later (#145) |
 
 ```
-fab --help                 # shop commands (make, serve, toolpath, analyze-gcode, sync-profiles) and workflows
+fab --help                 # shop commands (make, serve, toolpath, verify, analyze-gcode, sync-profiles) and workflows
 fab lure --help            # the lure workflow's commands
 ```
 
 The project was called **lure-generator** until #137: the old `lure` command still works for one release (`lure build` → `fab lure build`, `lure fab` → `fab make`) and prints a deprecation note, and `LUREGEN_*` environment variables are read as aliases of the `FABKIT_*` ones.
 
-The plan and progress live in the GitHub issues: epic #136 (fabkit), #1 (lure pipeline) and #54 (web app). Hobby project.
+Turning artwork into CNC cut files (engraved acrylic, layered signs) is a separate Claude Code plugin: [lopezj1/art-to-cnc](https://github.com/lopezj1/art-to-cnc).
+
+The plan and progress live in the GitHub issues: epics #154 (fabkit: any model → machine-ready) and #1 (lure modeling). Hobby project.
 
 ## Lure workflow
 

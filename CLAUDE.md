@@ -1,12 +1,14 @@
 # fabkit
 
-Shop monorepo (renamed from lure-generator in #137): a knowledge base (`kb/`), one source of truth for machine and material data (`spec/`), a shared fabrication core (`packages/fabcore`) and art/image → machine-ready workflows (`packages/workflows/*`) for a Snapmaker U1 and a Shapeoko 3 XXL. The CLI is `fab`: shop-level commands at the top (`make`, `serve`, `toolpath`, `verify`, `analyze-gcode`, `sync-profiles`) and one sub-command group per workflow (`fab lure …`). The deprecated `lure` command forwards to `fab` for one release.
+Shop monorepo (renamed from lure-generator in #137) that turns models into machine-ready output for a Snapmaker U1 and a Shapeoko 3 XXL: a knowledge base (`kb/`), one source of truth for machine and material data (`spec/`), a shared fabrication core (`packages/fabcore`) and modeling workflows (`packages/workflows/*`) that produce the parts.
 
-First workflow, lures: config-driven pipeline: profile image + TOML spec → balanced lure CAD (build123d) → G-code for a Snapmaker U1 (OrcaSlicer CLI) or a Shapeoko 3 XXL (Carbide Motion, GRBL 1.1 fork). First family: two-section glide bait.
+**Framing (#154):** fabkit is the **making** layer (parts + material + machine → checked G-code); a workflow is the **modeling** layer (lure: image + spec → balanced parts, #1). Anything that changes a part's geometry or mass is modeling; how to cut or print a given geometry is making. Art preprocessing (art → SVG through VectorCraft) is a separate Claude Code plugin, [lopezj1/art-to-cnc](https://github.com/lopezj1/art-to-cnc). Checks and lookups here are deterministic CLI commands with reports (`fab verify`, later `fab feeds`), not Claude Code skills; this repo ships no plugin. The CLI is `fab`: shop-level commands at the top (`make`, `serve`, `toolpath`, `verify`, `analyze-gcode`, `sync-profiles`) and one sub-command group per workflow (`fab lure …`). The deprecated `lure` command forwards to `fab` for one release.
+
+The one active workflow, lures: config-driven pipeline: profile image + TOML spec → balanced lure CAD (build123d) → G-code for a Snapmaker U1 (OrcaSlicer CLI) or a Shapeoko 3 XXL (Carbide Motion, GRBL 1.1 fork). First family: two-section glide bait.
 
 A local web app (`fab serve`) edits configs, shows the model with sections, previews print and CNC G-code and runs jobs on top of the same pipeline.
 
-**The plan lives in GitHub issues, not in files.** There are three epics, and each sub-issue tree is a roadmap: #136 (fabkit monorepo), #1 (lure pipeline) and #54 (web app). Read the relevant epic and the active feature before starting work. Don't recreate a PLAN.md.
+**The plan lives in GitHub issues, not in files.** The open epics are the roadmaps: #154 (fabkit: any model → machine-ready) and #1 (lure modeling). #136 (the monorepo restructure) and #54 (web app v1) are closed. Read the relevant epic and the active feature before starting work. Don't recreate a PLAN.md.
 
 ## Architecture rules
 
@@ -18,7 +20,7 @@ A local web app (`fab serve`) edits configs, shows the model with sections, prev
 - **Config layering:** `spec/designs/_common.toml` ← `family.toml` ← variant ← CLI `--set a.b=c`. Every build writes `resolved.toml`.
 - **uv workspace (#139):** the root `pyproject.toml` is a virtual workspace root (tool config, dependency groups); members live under `packages/`.
   - `packages/fabcore/` (`fabcore`): the machine-independent core, light deps only (numpy, scipy, pydantic, tomli-w): `config/` (layering, overrides, catalogs), `units`, `progress`, `fab/gcode`, `fab/router/{ir,post,post_config,feeds,verify,sim,heightmap,analyze}`, `viewer/{toolpath,binfmt}`, `report/build_dir` (stamps). It never imports a workflow; `tests/unit/test_fabcore_isolation.py` enforces it. Contracts are documented in `packages/fabcore/README.md`.
-  - `packages/workflows/lure/` (`luregen`; the `fab` CLI lives here until a second workflow needs its own package): `config/` (`LureConfig`, lure path keys), `profile/`, `families/` (one module per bait family behind a Protocol), `geometry/`, `physics/`, `dfm/`, `fab/printer/`, `fab/router/cam/` (lure CAM ops and job), `report/`, `commands/`, `cli.py`, `api/` (web). Heavy deps (build123d/OCP, OpenCV, shapely, trimesh, Orca) live here.
+  - `packages/workflows/lure/` (`luregen`; the `fab` CLI and the toolpath/slicing engine live here until M2 #156 moves them into a `fabkit` package, and `fab make` reads `LureConfig` until the job manifest M1 #155): `config/` (`LureConfig`, lure path keys), `profile/`, `families/` (one module per bait family behind a Protocol), `geometry/`, `physics/`, `dfm/`, `fab/printer/`, `fab/router/cam/` (lure CAM ops and job), `report/`, `commands/`, `cli.py`, `api/` (web). Heavy deps (build123d/OCP, OpenCV, shapely, trimesh, Orca) live here.
   - The old `luregen.*` paths of moved modules (`luregen.fab.router.post`, `luregen.viewer.binfmt`, `luregen.progress`, …) are `sys.modules` aliases of the fabcore modules. New code imports `fabcore` directly.
   - `uv sync` installs everything (default groups `dev` + `lure`); `uv sync --no-group lure` or `uv sync --package fabcore` installs fabcore's deps only.
 - **CLI subcommands self-register:** each is a module in `packages/workflows/lure/src/luregen/commands/` exposing `register(app)`. A module with `GROUP = "lure"` lands under `fab lure`, otherwise at the top of `fab`. Add a module and never edit `cli.py`. Another workflow package adds its group through the `fabkit.workflows` entry point (`name = "pkg.mod:register"`). Import heavy libraries inside the command function.
@@ -68,11 +70,11 @@ Python 3.13 via uv.
 
 ## Issue hierarchy
 
-- Labels: `type:epic` (#1 pipeline, #54 web app), `type:feature`, `type:task`; `area:{infra,profile,geometry,physics,dfm,print,cnc,field}`; `needs-input` (waiting on the owner: images, sample G-code, measured weights); `blocked`.
-- Features are sub-issues of their epic; tasks are sub-issues of a feature. The installed `gh` (2.23) has no sub-issue flags, so link with GraphQL:
+- Labels: `type:epic` (#154 fabkit, #1 lure), `type:feature`, `type:task`; `area:{infra,profile,geometry,physics,dfm,print,cnc,field}`; `needs-input` (waiting on the owner: images, sample G-code, measured weights); `blocked`.
+- Features are sub-issues of their epic; tasks are sub-issues of a feature. The installed `gh` (2.23) has no sub-issue flags, so link with the REST API (the child's numeric `id`, not its number):
   ```
-  P=$(gh issue view <parent> --json id -q .id); C=$(gh issue view <child> --json id -q .id)
-  gh api graphql -f query='mutation($p:ID!,$c:ID!){addSubIssue(input:{issueId:$p,subIssueId:$c}){issue{number}}}' -f p="$P" -f c="$C"
+  C=$(gh api repos/lopezj1/fabkit/issues/<child> --jq .id)
+  gh api repos/lopezj1/fabkit/issues/<parent>/sub_issues -F sub_issue_id="$C"
   ```
 - **The issue body is the current truth. Comments are history.** When a decision changes scope or design, edit the body (and the epic's decisions list if it's cross-cutting), then mention the change in a comment.
 - `gh` 2.23's `gh pr edit` fails (it queries the deprecated classic Projects API). Edit PR bodies with `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> --input -` and a `{"body": …}` JSON payload. `gh pr create`, `gh issue …` and `gh api` work.
@@ -92,12 +94,7 @@ Python 3.13 via uv.
 
 ## Parallel work (subagents + worktrees)
 
-- Features with no dependency between them run in parallel, one background agent per feature or feature part, each in its own worktree. Dependency waves:
-  1. F0
-  2. F1, F2, F6a (#31–#34), F7a (#36–#39)
-  3. F3, F7b
-  4. F4, then F5
-  5. F6b, F7 end-to-end, F8
+- Features with no dependency between them run in parallel, one background agent per feature or feature part, each in its own worktree. The dependency order is in each epic's body (#154, #1).
 - The orchestrating session creates the worktrees (naming above) and gives each agent its absolute worktree path. Agents work only inside that path.
 - **Don't touch shared files on a feature branch:**
   - `pyproject.toml` (root and `packages/*/pyproject.toml`)/`uv.lock`, `web/package.json`/`web/package-lock.json`: all dependencies are pinned in F0 and W0. If one is truly missing, stop and report back instead of adding it.
